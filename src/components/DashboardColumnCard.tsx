@@ -1,14 +1,18 @@
 import { useState } from 'react';
-import { MessageCircle, Send } from 'lucide-react';
+import { MessageCircle, Send, RotateCcw } from 'lucide-react';
 import { KPISection, DashboardColumn } from '@/types/dashboard';
 import { KPIRow } from './KPIRow';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+import { InlineAIResponse } from './InlineAIResponse';
+import { useOwnerQA } from '@/hooks/useOwnerQA';
 import { cn } from '@/lib/utils';
 
 interface DashboardColumnCardProps {
   column: DashboardColumn;
-  onAnswerSubmit: (columnId: string, answer: string) => void;
+  allColumns: DashboardColumn[];
+  onAnswerSubmit?: (columnId: string, answer: string) => void;
   fullWidth?: boolean;
 }
 
@@ -42,18 +46,46 @@ const colorConfig = {
   },
 };
 
-export const DashboardColumnCard = ({ column, onAnswerSubmit, fullWidth = false }: DashboardColumnCardProps) => {
+export const DashboardColumnCard = ({ column, allColumns, onAnswerSubmit, fullWidth = false }: DashboardColumnCardProps) => {
   const [answer, setAnswer] = useState('');
+  const [followUp, setFollowUp] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
   const config = colorConfig[column.color];
 
+  const { 
+    messages, 
+    isLoading, 
+    streamingContent, 
+    sendAnswer, 
+    reset, 
+    hasConversation 
+  } = useOwnerQA({ column, allColumns });
+
   const handleSubmit = () => {
     if (answer.trim()) {
-      onAnswerSubmit(column.id, answer);
+      sendAnswer(answer.trim());
+      onAnswerSubmit?.(column.id, answer);
       setAnswer('');
-      setIsExpanded(false);
     }
   };
+
+  const handleFollowUp = () => {
+    if (followUp.trim()) {
+      sendAnswer(followUp.trim());
+      setFollowUp('');
+    }
+  };
+
+  const handleReset = () => {
+    reset();
+    setIsExpanded(false);
+    setAnswer('');
+    setFollowUp('');
+  };
+
+  const latestUserMessage = messages.filter(m => m.role === 'user').pop();
+  const latestAssistantMessage = messages.filter(m => m.role === 'assistant').pop();
+  const displayContent = streamingContent || latestAssistantMessage?.content || '';
 
   return (
     <div className={cn(
@@ -102,30 +134,86 @@ export const DashboardColumnCard = ({ column, onAnswerSubmit, fullWidth = false 
         ))}
       </div>
 
-      {/* Owner Question - Enhanced CTA */}
+      {/* Owner Question - Enhanced with inline AI Q&A */}
       <div className="px-4 pb-4 mt-auto">
         <div className={cn(
           'rounded-xl p-5 border-2 transition-all duration-300',
           config.qaBg,
           config.qaShadow,
           config.qaBorder,
-          !isExpanded && 'hover:scale-[1.02] cursor-pointer'
+          !isExpanded && !hasConversation && 'hover:scale-[1.02] cursor-pointer'
         )}
-        onClick={() => !isExpanded && setIsExpanded(true)}
+        onClick={() => !isExpanded && !hasConversation && setIsExpanded(true)}
         >
+          {/* Question Header */}
           <div className="flex items-start gap-3 mb-4">
-            <div className={cn(
-              'p-2 rounded-lg',
-              config.headerBg
-            )}>
+            <div className={cn('p-2 rounded-lg', config.headerBg)}>
               <MessageCircle className={cn('h-5 w-5', config.accent)} />
             </div>
-            <p className="text-sm font-semibold text-foreground leading-relaxed pt-1">
-              {column.ownerQuestion}
-            </p>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-foreground leading-relaxed pt-1">
+                {column.ownerQuestion}
+              </p>
+            </div>
+            {hasConversation && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleReset();
+                }}
+                className="h-8 w-8 p-0"
+                title="Start over"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </Button>
+            )}
           </div>
           
-          {isExpanded ? (
+          {/* Conversation Thread */}
+          {hasConversation && (
+            <div className="space-y-3 mb-4">
+              {/* Latest User Answer */}
+              {latestUserMessage && (
+                <div className="bg-card/50 rounded-lg p-3 border border-border/50">
+                  <p className="text-xs text-muted-foreground mb-1">Your answer:</p>
+                  <p className="text-sm text-foreground">{latestUserMessage.content}</p>
+                </div>
+              )}
+              
+              {/* AI Response */}
+              <InlineAIResponse 
+                content={displayContent}
+                isLoading={isLoading}
+                color={column.color}
+              />
+              
+              {/* Follow-up Input */}
+              {!isLoading && displayContent && (
+                <div className="flex gap-2 mt-3">
+                  <Input
+                    placeholder="Ask a follow-up question..."
+                    value={followUp}
+                    onChange={(e) => setFollowUp(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleFollowUp()}
+                    className="flex-1 h-9 text-sm"
+                  />
+                  <Button
+                    size="sm"
+                    onClick={handleFollowUp}
+                    disabled={!followUp.trim()}
+                    className={cn('h-9 px-3', config.button)}
+                  >
+                    <Send className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Initial Answer Input */}
+          {isExpanded && !hasConversation && (
             <div className="space-y-4">
               <Textarea
                 placeholder="Share your insights..."
@@ -152,7 +240,7 @@ export const DashboardColumnCard = ({ column, onAnswerSubmit, fullWidth = false 
                     e.stopPropagation();
                     handleSubmit();
                   }}
-                  disabled={!answer.trim()}
+                  disabled={!answer.trim() || isLoading}
                   className={cn('flex-1 font-semibold', config.button)}
                 >
                   <Send className="h-4 w-4 mr-2" />
@@ -160,7 +248,10 @@ export const DashboardColumnCard = ({ column, onAnswerSubmit, fullWidth = false 
                 </Button>
               </div>
             </div>
-          ) : (
+          )}
+          
+          {/* Initial CTA Button */}
+          {!isExpanded && !hasConversation && (
             <Button
               size="sm"
               onClick={(e) => {

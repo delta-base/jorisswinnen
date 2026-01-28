@@ -31,6 +31,7 @@ const Index = () => {
             <DashboardColumnCard
               key={column.id}
               column={column}
+              allColumns={columns}
               onAnswerSubmit={handleAnswerSubmit}
             />
           ))}

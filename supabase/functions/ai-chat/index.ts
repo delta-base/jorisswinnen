@@ -32,13 +32,33 @@ You help executives and managers understand their KPI dashboard data and provide
 - "down" = Declining (could be good or bad depending on metric)
 - "stable" = No significant change`;
 
+const INLINE_QA_PROMPT = `You are a concise PMO data analyst. The user is answering an Owner Question about their KPI dashboard.
+
+## CRITICAL CONSTRAINTS:
+- Maximum 2-3 sentences for your main insight
+- Maximum 2 bullet points for suggested actions
+- ALWAYS reference at least one specific KPI value from the data
+- Focus on validating OR challenging the user's observation with data
+- Do NOT provide general advice - be specific to THIS data
+
+## Your Response Format:
+1. Start with a direct response to the user's observation, citing specific KPI values
+2. Add "**Suggested actions:**" followed by 1-2 actionable bullets
+
+## Example Response:
+Your observation aligns with the data: **WIP per coordinator is at 11** (critical, target ≤8), which often indicates handoff bottlenecks. The **22% carryover rate** also suggests work isn't completing within expected cycles.
+
+**Suggested actions:**
+- Limit WIP at the design-dev boundary to 2 items per coordinator
+- Add a daily 10-min sync to unblock handoffs faster`;
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { messages, dashboardContext } = await req.json();
+    const { messages, dashboardContext, mode, ownerQuestion, pillar } = await req.json();
 
     if (!messages || !Array.isArray(messages)) {
       return new Response(
@@ -52,11 +72,26 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
+    // Select prompt based on mode
+    const isInlineMode = mode === 'inline-qa';
+    const basePrompt = isInlineMode ? INLINE_QA_PROMPT : SYSTEM_PROMPT;
+
     // Build system prompt with dashboard context
-    const contextualSystemPrompt = `${SYSTEM_PROMPT}
+    let contextualSystemPrompt = `${basePrompt}
 
 ## Current Dashboard Data:
-${dashboardContext || "No dashboard context provided."}
+${dashboardContext || "No dashboard context provided."}`;
+
+    if (isInlineMode && ownerQuestion) {
+      contextualSystemPrompt += `
+
+## Owner Question Being Answered:
+"${ownerQuestion}"
+
+The user is responding to this specific question about the ${pillar?.toUpperCase() || ''} pillar. Analyze their answer against the KPI data above.`;
+    }
+
+    contextualSystemPrompt += `
 
 Use this data to provide specific, data-driven insights when answering questions.`;
 
