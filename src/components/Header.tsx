@@ -15,8 +15,8 @@ export const Header = ({ lastUpdated }: HeaderProps) => {
               <Activity className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-foreground">PulseView</h1>
-              <p className="text-xs text-muted-foreground">PMO Health Cockpit</p>
+              <h1 className="text-lg font-bold text-foreground">LivePulse</h1>
+              <p className="text-xs text-muted-foreground">Delivery System Health Cockpit</p>
             </div>
           </div>
 
