@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 
 interface WeeklyHighlightsProps {
   columns: DashboardColumn[];
+  pillar?: 'flow' | 'maturity' | 'value';
 }
 
 interface HighlightCardProps {
@@ -63,9 +64,15 @@ const HighlightCard = ({ highlight, type }: HighlightCardProps) => {
   );
 };
 
-export const WeeklyHighlights = ({ columns }: WeeklyHighlightsProps) => {
-  const topHighlight = useMemo(() => getTopHighlight(columns), [columns]);
-  const watchOutHighlight = useMemo(() => getWatchOutHighlight(columns), [columns]);
+export const WeeklyHighlights = ({ columns, pillar }: WeeklyHighlightsProps) => {
+  // Filter columns to only include the current pillar if specified
+  const filteredColumns = useMemo(() => {
+    if (!pillar) return columns;
+    return columns.filter((col) => col.id === pillar);
+  }, [columns, pillar]);
+
+  const topHighlight = useMemo(() => getTopHighlight(filteredColumns), [filteredColumns]);
+  const watchOutHighlight = useMemo(() => getWatchOutHighlight(filteredColumns), [filteredColumns]);
 
   // Don't render if no highlights available
   if (!topHighlight && !watchOutHighlight) return null;
