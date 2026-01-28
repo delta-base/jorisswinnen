@@ -1,0 +1,78 @@
+import ReactMarkdown from 'react-markdown';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { Sparkles } from 'lucide-react';
+
+interface InlineAIResponseProps {
+  content: string;
+  isLoading: boolean;
+  color: 'green' | 'blue' | 'amber';
+}
+
+const colorConfig = {
+  green: {
+    bg: 'bg-status-green/5',
+    border: 'border-status-green/20',
+    accent: 'text-status-green',
+    iconBg: 'bg-status-green/10',
+  },
+  blue: {
+    bg: 'bg-primary/5',
+    border: 'border-primary/20',
+    accent: 'text-primary',
+    iconBg: 'bg-primary/10',
+  },
+  amber: {
+    bg: 'bg-status-amber/5',
+    border: 'border-status-amber/20',
+    accent: 'text-status-amber',
+    iconBg: 'bg-status-amber/10',
+  },
+};
+
+export const InlineAIResponse = ({ content, isLoading, color }: InlineAIResponseProps) => {
+  const config = colorConfig[color];
+
+  if (isLoading && !content) {
+    return (
+      <div className={cn('rounded-lg border p-4 mt-3', config.bg, config.border)}>
+        <div className="flex items-start gap-3">
+          <div className={cn('p-1.5 rounded-md shrink-0', config.iconBg)}>
+            <Sparkles className={cn('h-4 w-4 animate-pulse', config.accent)} />
+          </div>
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-4/5" />
+            <Skeleton className="h-4 w-3/5" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!content) return null;
+
+  return (
+    <div className={cn('rounded-lg border p-4 mt-3', config.bg, config.border)}>
+      <div className="flex items-start gap-3">
+        <div className={cn('p-1.5 rounded-md shrink-0', config.iconBg)}>
+          <Sparkles className={cn('h-4 w-4', config.accent)} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="prose prose-sm prose-slate dark:prose-invert max-w-none">
+            <ReactMarkdown
+              components={{
+                p: ({ children }) => <p className="text-sm text-foreground/90 mb-2 last:mb-0">{children}</p>,
+                strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
+                ul: ({ children }) => <ul className="text-sm list-disc list-inside space-y-1 mt-2">{children}</ul>,
+                li: ({ children }) => <li className="text-foreground/80">{children}</li>,
+              }}
+            >
+              {content}
+            </ReactMarkdown>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

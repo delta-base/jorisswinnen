@@ -17,6 +17,7 @@ const MaturityPage = () => {
       <div className="max-w-4xl mx-auto">
         <DashboardColumnCard
           column={column}
+          allColumns={dashboardData}
           onAnswerSubmit={handleAnswerSubmit}
           fullWidth
         />
