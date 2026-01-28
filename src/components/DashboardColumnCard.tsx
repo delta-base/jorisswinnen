@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 interface DashboardColumnCardProps {
   column: DashboardColumn;
   onAnswerSubmit: (columnId: string, answer: string) => void;
+  fullWidth?: boolean;
 }
 
 const colorConfig = {
@@ -41,7 +42,7 @@ const colorConfig = {
   },
 };
 
-export const DashboardColumnCard = ({ column, onAnswerSubmit }: DashboardColumnCardProps) => {
+export const DashboardColumnCard = ({ column, onAnswerSubmit, fullWidth = false }: DashboardColumnCardProps) => {
   const [answer, setAnswer] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
   const config = colorConfig[column.color];
@@ -72,14 +73,20 @@ export const DashboardColumnCard = ({ column, onAnswerSubmit }: DashboardColumnC
       </div>
 
       {/* KPI Sections */}
-      <div className="flex-1 px-4 py-3 space-y-4">
+      <div className={cn("flex-1 px-4 py-3 space-y-4", fullWidth && "px-6 py-4 space-y-6")}>
         {column.sections.map((section) => (
           <div key={section.title}>
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-3">
+            <h3 className={cn(
+              "text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-3",
+              fullWidth && "text-sm mb-3"
+            )}>
               {section.title}
             </h3>
             {/* Table Header */}
-            <div className="grid grid-cols-[1fr,80px,80px,40px] gap-2 px-3 pb-1 border-b border-border">
+            <div className={cn(
+              "grid grid-cols-[1fr,80px,80px,40px] gap-2 px-3 pb-1 border-b border-border",
+              fullWidth && "grid-cols-[1fr,100px,100px,60px] gap-4 pb-2"
+            )}>
               <span className="text-xs text-muted-foreground">KPI</span>
               <span className="text-xs text-muted-foreground text-center">Target</span>
               <span className="text-xs text-muted-foreground text-center">Actual</span>
@@ -88,7 +95,7 @@ export const DashboardColumnCard = ({ column, onAnswerSubmit }: DashboardColumnC
             {/* KPI Rows */}
             <div className="divide-y divide-border/50">
               {section.kpis.map((kpi) => (
-                <KPIRow key={kpi.id} kpi={kpi} />
+                <KPIRow key={kpi.id} kpi={kpi} fullWidth={fullWidth} />
               ))}
             </div>
           </div>
