@@ -44,7 +44,7 @@ export const PillarPageLayout = ({ children }: PillarPageLayoutProps) => {
         {children}
 
         {/* Bottleneck & Improvement Zone */}
-        <BottleneckImprovement />
+        <BottleneckImprovement pillar={currentPillar} />
 
         {/* Footer Note */}
         <div className="text-center py-4">
