@@ -14,21 +14,30 @@ interface DashboardColumnCardProps {
 const colorConfig = {
   green: {
     border: 'border-t-status-green',
-    bg: 'bg-status-green/5',
+    headerBg: 'bg-status-green/10',
     accent: 'text-status-green',
-    button: 'bg-status-green hover:bg-status-green/90',
+    button: 'bg-status-green hover:bg-status-green/90 text-white',
+    qaBg: 'bg-gradient-to-br from-status-green/15 to-status-green/5',
+    qaShadow: 'shadow-[0_4px_20px_-4px_hsl(142_71%_40%_/_0.25)]',
+    qaBorder: 'border-status-green/30',
   },
   blue: {
     border: 'border-t-primary',
-    bg: 'bg-primary/5',
+    headerBg: 'bg-primary/10',
     accent: 'text-primary',
-    button: 'bg-primary hover:bg-primary/90',
+    button: 'bg-primary hover:bg-primary/90 text-white',
+    qaBg: 'bg-gradient-to-br from-primary/15 to-primary/5',
+    qaShadow: 'shadow-[0_4px_20px_-4px_hsl(217_91%_50%_/_0.25)]',
+    qaBorder: 'border-primary/30',
   },
   amber: {
     border: 'border-t-status-amber',
-    bg: 'bg-status-amber/5',
+    headerBg: 'bg-status-amber/10',
     accent: 'text-status-amber',
-    button: 'bg-status-amber hover:bg-status-amber/90 text-black',
+    button: 'bg-status-amber hover:bg-status-amber/90 text-white',
+    qaBg: 'bg-gradient-to-br from-status-amber/15 to-status-amber/5',
+    qaShadow: 'shadow-[0_4px_20px_-4px_hsl(38_92%_45%_/_0.25)]',
+    qaBorder: 'border-status-amber/30',
   },
 };
 
@@ -52,7 +61,7 @@ export const DashboardColumnCard = ({ column, onAnswerSubmit }: DashboardColumnC
       config.border
     )}>
       {/* Header */}
-      <div className={cn('px-5 py-4', config.bg)}>
+      <div className={cn('px-5 py-4', config.headerBg)}>
         <div className="flex items-center gap-2 mb-1">
           <span className="text-xl">{column.emoji}</span>
           <h2 className={cn('text-lg font-bold tracking-wide', config.accent)}>
@@ -86,54 +95,74 @@ export const DashboardColumnCard = ({ column, onAnswerSubmit }: DashboardColumnC
         ))}
       </div>
 
-      {/* Owner Question */}
+      {/* Owner Question - Enhanced CTA */}
       <div className="px-4 pb-4 mt-auto">
         <div className={cn(
-          'rounded-lg p-4 border border-border',
-          config.bg
-        )}>
-          <div className="flex items-start gap-2 mb-3">
-            <MessageCircle className={cn('h-4 w-4 mt-0.5', config.accent)} />
-            <p className="text-sm font-medium text-foreground leading-tight">
+          'rounded-xl p-5 border-2 transition-all duration-300',
+          config.qaBg,
+          config.qaShadow,
+          config.qaBorder,
+          !isExpanded && 'hover:scale-[1.02] cursor-pointer'
+        )}
+        onClick={() => !isExpanded && setIsExpanded(true)}
+        >
+          <div className="flex items-start gap-3 mb-4">
+            <div className={cn(
+              'p-2 rounded-lg',
+              config.headerBg
+            )}>
+              <MessageCircle className={cn('h-5 w-5', config.accent)} />
+            </div>
+            <p className="text-sm font-semibold text-foreground leading-relaxed pt-1">
               {column.ownerQuestion}
             </p>
           </div>
           
           {isExpanded ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <Textarea
-                placeholder="Type your response..."
+                placeholder="Share your insights..."
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
-                className="min-h-[80px] bg-background/50 text-sm"
+                className="min-h-[100px] bg-card text-sm border-border focus:ring-2 focus:ring-offset-2"
+                autoFocus
               />
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <Button
                   size="sm"
-                  variant="ghost"
-                  onClick={() => setIsExpanded(false)}
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsExpanded(false);
+                  }}
                   className="flex-1"
                 >
                   Cancel
                 </Button>
                 <Button
                   size="sm"
-                  onClick={handleSubmit}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSubmit();
+                  }}
                   disabled={!answer.trim()}
-                  className={cn('flex-1', config.button)}
+                  className={cn('flex-1 font-semibold', config.button)}
                 >
-                  <Send className="h-3.5 w-3.5 mr-1" />
-                  Submit
+                  <Send className="h-4 w-4 mr-2" />
+                  Submit Response
                 </Button>
               </div>
             </div>
           ) : (
             <Button
-              variant="outline"
               size="sm"
-              onClick={() => setIsExpanded(true)}
-              className="w-full"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsExpanded(true);
+              }}
+              className={cn('w-full font-semibold py-5', config.button)}
             >
+              <MessageCircle className="h-4 w-4 mr-2" />
               Answer this question
             </Button>
           )}

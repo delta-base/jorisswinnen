@@ -8,67 +8,68 @@
 
 @layer base {
   :root {
-    /* Core palette - Industrial Navy */
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
+    /* Core palette - Bright Professional */
+    --background: 0 0% 97%;
+    --foreground: 222 47% 11%;
 
-    --card: 222 47% 8%;
-    --card-foreground: 210 40% 98%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
 
-    --popover: 222 47% 10%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
 
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 6%;
+    --primary: 217 91% 50%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 222 47% 11%;
 
-    --muted: 217 33% 14%;
-    --muted-foreground: 215 20% 55%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
 
-    --accent: 217 33% 20%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 220 14% 96%;
+    --accent-foreground: 222 47% 11%;
 
     --destructive: 0 72% 51%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 217 91% 60%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 217 91% 50%;
 
     --radius: 0.75rem;
 
-    /* RAG Status Colors */
-    --status-green: 142 71% 45%;
-    --status-amber: 38 92% 50%;
-    --status-red: 0 84% 60%;
+    /* RAG Status Colors - More vibrant for light bg */
+    --status-green: 142 71% 40%;
+    --status-amber: 38 92% 45%;
+    --status-red: 0 84% 55%;
 
     /* Chart colors */
-    --chart-1: 217 91% 60%;
-    --chart-2: 142 71% 45%;
-    --chart-3: 38 92% 50%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 0 84% 60%;
+    --chart-1: 217 91% 50%;
+    --chart-2: 142 71% 40%;
+    --chart-3: 38 92% 45%;
+    --chart-4: 280 65% 55%;
+    --chart-5: 0 84% 55%;
 
-    /* Custom gradients */
-    --gradient-gauge: linear-gradient(135deg, hsl(217 91% 60%) 0%, hsl(142 71% 45%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(222 47% 10%) 0%, hsl(222 47% 8%) 100%);
-    --gradient-glow: radial-gradient(circle at center, hsl(217 91% 60% / 0.15) 0%, transparent 70%);
+    /* Custom gradients & shadows for light theme */
+    --gradient-gauge: linear-gradient(135deg, hsl(217 91% 50%) 0%, hsl(142 71% 40%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(220 14% 98%) 100%);
+    --gradient-glow: radial-gradient(circle at center, hsl(217 91% 50% / 0.1) 0%, transparent 70%);
 
-    /* Shadows */
-    --shadow-card: 0 4px 24px -4px hsl(222 47% 4% / 0.5);
-    --shadow-glow-blue: 0 0 40px -10px hsl(217 91% 60% / 0.4);
-    --shadow-glow-red: 0 0 30px -5px hsl(0 84% 60% / 0.5);
+    /* Shadows for light theme */
+    --shadow-card: 0 1px 3px 0 hsl(220 13% 91% / 0.5), 0 1px 2px -1px hsl(220 13% 91% / 0.5);
+    --shadow-glow-blue: 0 0 20px -5px hsl(217 91% 50% / 0.25);
+    --shadow-glow-red: 0 0 20px -5px hsl(0 84% 55% / 0.3);
+    --shadow-elevated: 0 4px 12px -2px hsl(220 13% 70% / 0.2);
 
-    --sidebar-background: 222 47% 6%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 222 47% 6%;
-    --sidebar-accent: 217 33% 17%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 33% 17%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 217 91% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 14% 96%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217 91% 50%;
   }
 
   .dark {
@@ -123,10 +124,16 @@
     @apply bg-[hsl(var(--status-red))] text-white;
   }
 
-  /* Card glow effects */
+  /* Card styles for light theme */
   .card-industrial {
-    background: linear-gradient(180deg, hsl(222 47% 10%) 0%, hsl(222 47% 8%) 100%);
+    background: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(220 14% 99%) 100%);
     box-shadow: var(--shadow-card);
+    @apply border border-border;
+  }
+
+  .card-elevated {
+    background: hsl(0 0% 100%);
+    box-shadow: var(--shadow-elevated);
     @apply border border-border;
   }
 

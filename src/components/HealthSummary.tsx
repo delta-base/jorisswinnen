@@ -44,7 +44,7 @@ export const HealthSummary = ({ columns }: HealthSummaryProps) => {
                 cy="40"
                 r="36"
                 fill="none"
-                stroke="hsl(217, 33%, 17%)"
+                stroke="hsl(220, 13%, 91%)"
                 strokeWidth="6"
               />
               <circle
@@ -52,7 +52,7 @@ export const HealthSummary = ({ columns }: HealthSummaryProps) => {
                 cy="40"
                 r="36"
                 fill="none"
-                stroke={overallScore >= 70 ? 'hsl(142, 71%, 45%)' : overallScore >= 50 ? 'hsl(38, 92%, 50%)' : 'hsl(0, 84%, 60%)'}
+                stroke={overallScore >= 70 ? 'hsl(142, 71%, 40%)' : overallScore >= 50 ? 'hsl(38, 92%, 45%)' : 'hsl(0, 84%, 55%)'}
                 strokeWidth="6"
                 strokeLinecap="round"
                 strokeDasharray={`${overallScore * 2.26} 226`}
