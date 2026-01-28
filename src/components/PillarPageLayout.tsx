@@ -1,8 +1,11 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { format } from 'date-fns';
 import { Header } from './Header';
 import { PillarNavigation } from './PillarNavigation';
 import { HealthSummary } from './HealthSummary';
+import { AIChatButton } from './AIChatButton';
+import { AIChatDrawer } from './AIChatDrawer';
 import { dashboardData } from '@/data/dashboardData';
 
 interface PillarPageLayoutProps {
@@ -11,6 +14,17 @@ interface PillarPageLayoutProps {
 
 export const PillarPageLayout = ({ children }: PillarPageLayoutProps) => {
   const lastUpdated = format(new Date(), 'MMM d, yyyy · h:mm a');
+  const location = useLocation();
+  const [chatOpen, setChatOpen] = useState(false);
+
+  // Determine current pillar from route
+  const getCurrentPillar = (): 'flow' | 'maturity' | 'value' => {
+    if (location.pathname.includes('maturity')) return 'maturity';
+    if (location.pathname.includes('value')) return 'value';
+    return 'flow';
+  };
+
+  const currentPillar = getCurrentPillar();
 
   return (
     <div className="min-h-screen bg-background">
@@ -31,6 +45,14 @@ export const PillarPageLayout = ({ children }: PillarPageLayoutProps) => {
           </p>
         </div>
       </main>
+
+      {/* AI Chat */}
+      <AIChatButton onClick={() => setChatOpen(true)} />
+      <AIChatDrawer
+        open={chatOpen}
+        onOpenChange={setChatOpen}
+        currentPillar={currentPillar}
+      />
     </div>
   );
 };
