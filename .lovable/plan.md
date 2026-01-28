@@ -1,62 +1,119 @@
 
-
-# Unfold Dashboards: One Pillar Per Page
+# AI-Powered Dashboard Q&A Enhancement
 
 ## Overview
-Transform the current single-page three-column layout into a multi-page experience where each pillar (FLOW, MATURITY, VALUE) has its own dedicated full-width page with navigation to switch between them.
+Add an intelligent AI assistant to the PMO Health Cockpit that can answer questions about KPI data, provide insights on trends, and offer recommendations based on the current dashboard metrics. The AI will have full context of all pillar data (FLOW, MATURITY, VALUE) and can provide actionable guidance.
 
 ## User Experience
 
-The dashboard will feature:
-- A **navigation bar** with tabs or links for each pillar (Flow, Maturity, Value)
-- Each page shows **one pillar expanded** to full width with more room for KPIs and the Q&A section
-- The **Health Summary** remains visible on all pages showing scores for all three pillars
-- Clicking a pillar score in the summary navigates to that pillar's page
+### AI Chat Interface
+- A floating **"Ask AI" button** in the bottom-right corner of each pillar page
+- Opens a **slide-out chat drawer** with conversation history
+- Pre-populated **suggested questions** based on the current pillar's data
+- **Streaming responses** for real-time feedback
+- **Markdown rendering** for formatted AI responses with lists, bold text, etc.
 
-## Changes
+### Contextual Intelligence
+The AI will have access to:
+- All KPI data (targets, actuals, trends, statuses)
+- Current pillar context (which page the user is viewing)
+- Owner questions and their purpose
+- Historical conversation within the session
 
-### 1. Create Individual Pillar Pages
-Create three new page components:
-- `src/pages/FlowPage.tsx` - FLOW pillar (Delivery System Health)
-- `src/pages/MaturityPage.tsx` - MATURITY pillar (Capability Strength)  
-- `src/pages/ValuePage.tsx` - VALUE pillar (Business & Stakeholder Impact)
+### Example Interactions
+- *"Why is WIP per coordinator critical?"* → AI explains the impact and suggests remediation
+- *"What should I prioritize this week?"* → AI analyzes all warning/critical KPIs and ranks them
+- *"How can we improve on-time delivery?"* → AI provides Lean/TOC-aligned recommendations
 
-Each page will display its respective `DashboardColumnCard` in an expanded, full-width layout.
+## Technical Implementation
 
-### 2. Add Navigation Component
-Create a navigation component that allows switching between pillars:
-- Horizontal tabs or links showing all three pillars with their emojis
-- Visual indicator for the currently active pillar
-- Placed below the header for easy access
+### 1. Enable Lovable Cloud
+Before implementing, Lovable Cloud needs to be enabled to deploy edge functions.
 
-### 3. Update Routing
-Modify `src/App.tsx` to add routes:
-- `/` or `/flow` - Flow page
-- `/maturity` - Maturity page
-- `/value` - Value page
+### 2. Create Edge Function
+**File: `supabase/functions/ai-chat/index.ts`**
 
-### 4. Update Header with Navigation
-Integrate pillar navigation into the header area or create a sub-navigation bar.
+An edge function that:
+- Receives the user's question and current dashboard context
+- Constructs a system prompt with all KPI data formatted for the LLM
+- Streams responses from Lovable AI (using `google/gemini-3-flash-preview`)
+- Handles CORS and error cases (429 rate limits, 402 payment required)
 
-### 5. Adapt DashboardColumnCard for Full Page
-Adjust the card component to utilize the full page width when displayed individually, giving more breathing room to KPIs and the Q&A section.
+The system prompt will include:
+- Role as a PMO/Lean/TOC expert
+- Full KPI data in structured format
+- Instructions to be concise, actionable, and exec-friendly
 
-## Technical Approach
+### 3. Create AI Chat Components
 
-### Files to Create
-- `src/pages/FlowPage.tsx`
-- `src/pages/MaturityPage.tsx`
-- `src/pages/ValuePage.tsx`
-- `src/components/PillarNavigation.tsx`
+**`src/components/AIChatButton.tsx`**
+- Floating action button with sparkle/AI icon
+- Positioned in bottom-right corner
+- Subtle pulse animation to encourage usage
 
-### Files to Modify
-- `src/App.tsx` - Add new routes
-- `src/components/Header.tsx` - Integrate navigation
-- `src/pages/Index.tsx` - Update to redirect or serve as the Flow page
+**`src/components/AIChatDrawer.tsx`**
+- Sheet/drawer component that slides in from the right
+- Chat message list with user/assistant styling
+- Input field with send button
+- Loading states during streaming
+- Suggested question chips
 
-### Navigation Design
-The navigation will use shadcn Tabs component styled as a horizontal bar with:
-- Pillar emoji + title (e.g., "FLOW", "MATURITY", "VALUE")
-- Active state highlighting matching the pillar's color
-- Responsive design for mobile (full-width stacked tabs)
+**`src/hooks/useAIChat.ts`**
+- Custom hook managing:
+  - Message state (conversation history)
+  - Streaming logic with SSE parsing
+  - Loading/error states
+  - Context preparation (formatting KPI data for the prompt)
 
+### 4. Integrate with Pillar Pages
+
+Update `PillarPageLayout.tsx` to include:
+- The `AIChatButton` component
+- Pass current pillar context to the chat
+
+### 5. Update Configuration
+
+**`supabase/config.toml`**
+- Add the new `ai-chat` function configuration
+- Set `verify_jwt = false` for public access
+
+## Files to Create
+
+| File | Purpose |
+|------|---------|
+| `supabase/config.toml` | Supabase configuration |
+| `supabase/functions/ai-chat/index.ts` | Edge function for AI completions |
+| `src/components/AIChatButton.tsx` | Floating button to open chat |
+| `src/components/AIChatDrawer.tsx` | Chat interface drawer |
+| `src/hooks/useAIChat.ts` | Chat state and streaming logic |
+| `src/lib/formatDashboardContext.ts` | Helper to format KPI data for AI context |
+
+## Files to Modify
+
+| File | Changes |
+|------|---------|
+| `src/components/PillarPageLayout.tsx` | Add AI chat button and drawer |
+| `package.json` | Add `react-markdown` dependency |
+
+## Suggested Questions by Pillar
+
+### FLOW
+- "Where is flow breaking down and why?"
+- "How can we reduce WIP per coordinator?"
+- "What's causing the carryover rate issue?"
+
+### MATURITY
+- "Is our team capacity growing or shrinking?"
+- "Which skills should we prioritize developing?"
+- "How healthy is our improvement velocity?"
+
+### VALUE
+- "Are we delivering business value effectively?"
+- "What's driving stakeholder satisfaction gaps?"
+- "How can we improve SLA compliance?"
+
+## Security & Best Practices
+- All AI calls go through the edge function (never expose API key to client)
+- Input validation on user messages
+- Rate limit handling with user-friendly error messages
+- Conversation stays in-memory (session-only, no persistence needed initially)
