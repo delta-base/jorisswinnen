@@ -36,8 +36,8 @@ export const PillarPageLayout = ({ children }: PillarPageLayoutProps) => {
         {/* Health Summary - Always visible */}
         <HealthSummary columns={dashboardData} />
 
-        {/* Weekly Highlights */}
-        <WeeklyHighlights columns={dashboardData} />
+        {/* Weekly Highlights - filtered by current pillar */}
+        <WeeklyHighlights columns={dashboardData} pillar={currentPillar} />
 
         {/* Pillar Content */}
         {children}
