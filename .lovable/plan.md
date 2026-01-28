@@ -1,119 +1,92 @@
 
-# AI-Powered Dashboard Q&A Enhancement
+# Interactive Owner Question AI Enhancement
 
 ## Overview
-Add an intelligent AI assistant to the PMO Health Cockpit that can answer questions about KPI data, provide insights on trends, and offer recommendations based on the current dashboard metrics. The AI will have full context of all pillar data (FLOW, MATURITY, VALUE) and can provide actionable guidance.
+Replace the separate chatbot drawer with an inline AI-powered Q&A experience embedded directly in the Owner Question section. When users answer the Owner Question, the AI will analyze their input against the pillar's KPI data and provide a concise, data-driven response inline - creating a focused dialogue rather than a general chat.
 
 ## User Experience
 
-### AI Chat Interface
-- A floating **"Ask AI" button** in the bottom-right corner of each pillar page
-- Opens a **slide-out chat drawer** with conversation history
-- Pre-populated **suggested questions** based on the current pillar's data
-- **Streaming responses** for real-time feedback
-- **Markdown rendering** for formatted AI responses with lists, bold text, etc.
+### Current Flow (being replaced)
+1. User answers Owner Question → toast notification → answer disappears
+2. Separate AI chat drawer opened via floating button
 
-### Contextual Intelligence
-The AI will have access to:
-- All KPI data (targets, actuals, trends, statuses)
-- Current pillar context (which page the user is viewing)
-- Owner questions and their purpose
-- Historical conversation within the session
+### New Flow
+1. User answers the Owner Question (e.g., "WIP is too high because of blocking dependencies")
+2. AI responds **inline** with a concise, data-relevant insight card
+3. User can continue the dialogue with follow-up questions
+4. Conversation stays focused on the Owner Question topic
 
-### Example Interactions
-- *"Why is WIP per coordinator critical?"* → AI explains the impact and suggests remediation
-- *"What should I prioritize this week?"* → AI analyzes all warning/critical KPIs and ranks them
-- *"How can we improve on-time delivery?"* → AI provides Lean/TOC-aligned recommendations
+### Visual Design
+- After submitting an answer, show a compact AI response card below the question
+- Response includes: brief insight (2-3 sentences max) + 1-2 bullet actions
+- Optional follow-up input to continue the Q&A thread
+- Clear visual distinction between user answers and AI responses
 
-## Technical Implementation
+## Technical Changes
 
-### 1. Enable Lovable Cloud
-Before implementing, Lovable Cloud needs to be enabled to deploy edge functions.
+### 1. Update DashboardColumnCard Component
+Modify `src/components/DashboardColumnCard.tsx`:
+- Add state to track Q&A conversation (user answers + AI responses)
+- Display inline conversation thread in the Q&A section
+- Show AI response card with loading state
+- Add optional follow-up input after AI responds
+- Remove dependency on external chat drawer for this flow
 
-### 2. Create Edge Function
-**File: `supabase/functions/ai-chat/index.ts`**
+### 2. Create Inline AI Response Component
+Create `src/components/InlineAIResponse.tsx`:
+- Compact card showing AI insight
+- Markdown rendering for formatted responses
+- Loading skeleton during streaming
+- Pillar-colored accent styling
 
-An edge function that:
-- Receives the user's question and current dashboard context
-- Constructs a system prompt with all KPI data formatted for the LLM
-- Streams responses from Lovable AI (using `google/gemini-3-flash-preview`)
-- Handles CORS and error cases (429 rate limits, 402 payment required)
+### 3. Update Edge Function System Prompt
+Modify `supabase/functions/ai-chat/index.ts`:
+- Add a "quick-analysis" mode for inline responses
+- Enforce stricter response length (2-3 sentences + bullets)
+- Focus on: validating user's observation, referencing specific KPI data, suggesting 1-2 immediate actions
 
-The system prompt will include:
-- Role as a PMO/Lean/TOC expert
-- Full KPI data in structured format
-- Instructions to be concise, actionable, and exec-friendly
+### 4. Create Dedicated Hook for Owner Q&A
+Create `src/hooks/useOwnerQA.ts`:
+- Specialized hook for the inline Q&A flow
+- Manages the focused conversation thread
+- Sends the Owner Question + user answer + KPI data to AI
+- Returns structured, concise responses
 
-### 3. Create AI Chat Components
-
-**`src/components/AIChatButton.tsx`**
-- Floating action button with sparkle/AI icon
-- Positioned in bottom-right corner
-- Subtle pulse animation to encourage usage
-
-**`src/components/AIChatDrawer.tsx`**
-- Sheet/drawer component that slides in from the right
-- Chat message list with user/assistant styling
-- Input field with send button
-- Loading states during streaming
-- Suggested question chips
-
-**`src/hooks/useAIChat.ts`**
-- Custom hook managing:
-  - Message state (conversation history)
-  - Streaming logic with SSE parsing
-  - Loading/error states
-  - Context preparation (formatting KPI data for the prompt)
-
-### 4. Integrate with Pillar Pages
-
-Update `PillarPageLayout.tsx` to include:
-- The `AIChatButton` component
-- Pass current pillar context to the chat
-
-### 5. Update Configuration
-
-**`supabase/config.toml`**
-- Add the new `ai-chat` function configuration
-- Set `verify_jwt = false` for public access
-
-## Files to Create
-
-| File | Purpose |
-|------|---------|
-| `supabase/config.toml` | Supabase configuration |
-| `supabase/functions/ai-chat/index.ts` | Edge function for AI completions |
-| `src/components/AIChatButton.tsx` | Floating button to open chat |
-| `src/components/AIChatDrawer.tsx` | Chat interface drawer |
-| `src/hooks/useAIChat.ts` | Chat state and streaming logic |
-| `src/lib/formatDashboardContext.ts` | Helper to format KPI data for AI context |
+### 5. Keep AI Chat Button for General Questions
+The floating AI chat button remains for users who want to ask broader questions not tied to the Owner Question.
 
 ## Files to Modify
 
 | File | Changes |
 |------|---------|
-| `src/components/PillarPageLayout.tsx` | Add AI chat button and drawer |
-| `package.json` | Add `react-markdown` dependency |
+| `src/components/DashboardColumnCard.tsx` | Add inline Q&A conversation UI |
+| `src/components/InlineAIResponse.tsx` | New component for AI response cards |
+| `src/hooks/useOwnerQA.ts` | New hook for focused Q&A logic |
+| `supabase/functions/ai-chat/index.ts` | Add "inline" mode with stricter brevity |
 
-## Suggested Questions by Pillar
+## Example Interaction
 
-### FLOW
-- "Where is flow breaking down and why?"
-- "How can we reduce WIP per coordinator?"
-- "What's causing the carryover rate issue?"
+**Owner Question:** "Where is flow breaking down this week?"
 
-### MATURITY
-- "Is our team capacity growing or shrinking?"
-- "Which skills should we prioritize developing?"
-- "How healthy is our improvement velocity?"
+**User Answer:** "Projects are getting stuck at the handoff between design and dev."
 
-### VALUE
-- "Are we delivering business value effectively?"
-- "What's driving stakeholder satisfaction gaps?"
-- "How can we improve SLA compliance?"
+**AI Response (inline):**
+> Your observation aligns with the data: **WIP per coordinator is at 11** (critical, target ≤8), which often indicates handoff bottlenecks. The **22% carryover rate** also suggests work isn't completing within expected cycles.
+>
+> **Suggested actions:**
+> - Limit WIP at the design-dev boundary to 2 items per coordinator
+> - Add a daily 10-min sync to unblock handoffs faster
 
-## Security & Best Practices
-- All AI calls go through the edge function (never expose API key to client)
-- Input validation on user messages
-- Rate limit handling with user-friendly error messages
-- Conversation stays in-memory (session-only, no persistence needed initially)
+**Follow-up prompt:** "What else could be causing the high carryover?"
+
+## Prompt Engineering for Conciseness
+
+The edge function will include instructions like:
+```
+When mode is "inline-qa":
+- Maximum 3 sentences for the main insight
+- Maximum 2 bullet points for actions
+- Always reference at least one specific KPI value
+- Focus on validating or challenging the user's observation with data
+- Do NOT provide general advice - be specific to THIS data
+```
