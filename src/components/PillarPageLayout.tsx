@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { Header } from './Header';
 import { PillarNavigation } from './PillarNavigation';
 import { HealthSummary } from './HealthSummary';
+import { WeeklyHighlights } from './WeeklyHighlights';
 import { AIChatButton } from './AIChatButton';
 import { AIChatDrawer } from './AIChatDrawer';
 import { dashboardData } from '@/data/dashboardData';
@@ -34,6 +35,9 @@ export const PillarPageLayout = ({ children }: PillarPageLayoutProps) => {
       <main className="container mx-auto px-4 lg:px-8 py-6 space-y-6">
         {/* Health Summary - Always visible */}
         <HealthSummary columns={dashboardData} />
+
+        {/* Weekly Highlights */}
+        <WeeklyHighlights columns={dashboardData} />
 
         {/* Pillar Content */}
         {children}

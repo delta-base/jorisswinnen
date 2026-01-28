@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { dashboardData } from '@/data/dashboardData';
 import { Header } from '@/components/Header';
 import { HealthSummary } from '@/components/HealthSummary';
+import { WeeklyHighlights } from '@/components/WeeklyHighlights';
 import { DashboardColumnCard } from '@/components/DashboardColumnCard';
 import { format } from 'date-fns';
 
@@ -24,6 +25,9 @@ const Index = () => {
       <main className="container mx-auto px-4 lg:px-8 py-6 space-y-6">
         {/* Health Summary */}
         <HealthSummary columns={columns} />
+
+        {/* Weekly Highlights */}
+        <WeeklyHighlights columns={columns} />
 
         {/* Three Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
