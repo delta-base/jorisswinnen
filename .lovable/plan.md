@@ -1,61 +1,62 @@
 
 
-# Bright Theme with Enhanced Q&A Focus
+# Unfold Dashboards: One Pillar Per Page
 
 ## Overview
-Transform the dashboard from a dark "Industrial Navy" theme to a clean, bright/light theme while making the Owner Question (Q&A) call-to-action sections stand out as the primary interactive elements.
+Transform the current single-page three-column layout into a multi-page experience where each pillar (FLOW, MATURITY, VALUE) has its own dedicated full-width page with navigation to switch between them.
+
+## User Experience
+
+The dashboard will feature:
+- A **navigation bar** with tabs or links for each pillar (Flow, Maturity, Value)
+- Each page shows **one pillar expanded** to full width with more room for KPIs and the Q&A section
+- The **Health Summary** remains visible on all pages showing scores for all three pillars
+- Clicking a pillar score in the summary navigates to that pillar's page
 
 ## Changes
 
-### 1. Light Theme Color Palette
-Update the CSS variables in `src/index.css` to use a bright, professional light theme:
-- **Background**: Light gray/white (`0 0% 98%` or similar)
-- **Cards**: Pure white with subtle shadows
-- **Text**: Dark grays for readability
-- **Borders**: Light gray for subtle separation
-- **Muted elements**: Medium gray tones
+### 1. Create Individual Pillar Pages
+Create three new page components:
+- `src/pages/FlowPage.tsx` - FLOW pillar (Delivery System Health)
+- `src/pages/MaturityPage.tsx` - MATURITY pillar (Capability Strength)  
+- `src/pages/ValuePage.tsx` - VALUE pillar (Business & Stakeholder Impact)
 
-### 2. Enhanced Q&A Call-to-Action Styling
-Make the Owner Question sections visually prominent in `src/components/DashboardColumnCard.tsx`:
-- Add stronger background colors matching each column (green/blue/amber tints)
-- Add subtle shadow or glow effect to make Q&A boxes "pop"
-- Make the "Answer this question" button more prominent with solid colors
-- Add a subtle pulse animation to draw attention
-- Increase padding and visual weight of the Q&A section
+Each page will display its respective `DashboardColumnCard` in an expanded, full-width layout.
 
-### 3. Component Style Updates
+### 2. Add Navigation Component
+Create a navigation component that allows switching between pillars:
+- Horizontal tabs or links showing all three pillars with their emojis
+- Visual indicator for the currently active pillar
+- Placed below the header for easy access
 
-**DashboardColumnCard.tsx**:
-- Update card styling to use light backgrounds
-- Enhance the Q&A section with bolder colors and shadows
-- Make buttons more prominent with column-specific accent colors
+### 3. Update Routing
+Modify `src/App.tsx` to add routes:
+- `/` or `/flow` - Flow page
+- `/maturity` - Maturity page
+- `/value` - Value page
 
-**HealthSummary.tsx**:
-- Update gauge track color to light gray
-- Ensure text colors work on light background
+### 4. Update Header with Navigation
+Integrate pillar navigation into the header area or create a sub-navigation bar.
 
-**KPIRow.tsx**:
-- Update hover state for light theme
-- Ensure status colors remain vibrant on light background
+### 5. Adapt DashboardColumnCard for Full Page
+Adjust the card component to utilize the full page width when displayed individually, giving more breathing room to KPIs and the Q&A section.
 
-**Header.tsx**:
-- Update to light header with dark text
-- Adjust backdrop blur for light theme
+## Technical Approach
 
-### 4. CSS Utility Updates
-Update `.card-industrial` class to use light gradients and shadows appropriate for a bright theme.
+### Files to Create
+- `src/pages/FlowPage.tsx`
+- `src/pages/MaturityPage.tsx`
+- `src/pages/ValuePage.tsx`
+- `src/components/PillarNavigation.tsx`
 
-## Technical Details
+### Files to Modify
+- `src/App.tsx` - Add new routes
+- `src/components/Header.tsx` - Integrate navigation
+- `src/pages/Index.tsx` - Update to redirect or serve as the Flow page
 
-The primary changes involve:
-1. Inverting the HSL lightness values in CSS variables (dark → light for backgrounds, light → dark for text)
-2. Updating the `colorConfig` object in DashboardColumnCard to use more saturated, prominent colors for the Q&A sections
-3. Adding visual emphasis (shadows, borders, animations) to the Q&A call-to-action areas
-
-## Files to Modify
-- `src/index.css` - Theme variables and card styling
-- `src/components/DashboardColumnCard.tsx` - Q&A section emphasis
-- `src/components/HealthSummary.tsx` - Gauge and text colors
-- `src/components/KPIRow.tsx` - Hover states and text
-- `src/components/Header.tsx` - Light header styling
+### Navigation Design
+The navigation will use shadcn Tabs component styled as a horizontal bar with:
+- Pillar emoji + title (e.g., "FLOW", "MATURITY", "VALUE")
+- Active state highlighting matching the pillar's color
+- Responsive design for mobile (full-width stacked tabs)
 
