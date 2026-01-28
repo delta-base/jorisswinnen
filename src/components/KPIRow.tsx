@@ -22,7 +22,7 @@ export const KPIRow = ({ kpi }: KPIRowProps) => {
   };
 
   return (
-    <div className="grid grid-cols-[1fr,80px,80px,40px] gap-2 py-2.5 px-3 rounded-lg hover:bg-secondary/30 transition-colors items-center">
+    <div className="grid grid-cols-[1fr,80px,80px,40px] gap-2 py-2.5 px-3 rounded-lg hover:bg-muted/50 transition-colors items-center">
       <span className="text-sm text-foreground truncate">{kpi.name}</span>
       <span className="text-xs text-muted-foreground font-mono text-center">{kpi.target}</span>
       <span className={cn('text-sm font-semibold font-mono text-center', statusColors[kpi.status])}>
