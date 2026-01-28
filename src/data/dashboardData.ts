@@ -1,0 +1,82 @@
+import { DashboardColumn } from '@/types/dashboard';
+
+export const dashboardData: DashboardColumn[] = [
+  {
+    id: 'flow',
+    emoji: '🟢',
+    title: 'FLOW',
+    subtitle: 'Delivery System Health',
+    color: 'green',
+    sections: [
+      {
+        title: 'Speed & Predictability',
+        kpis: [
+          { id: 'lead-time', name: 'Lead Time (order → delivery)', target: '↓', actual: '12 days', trend: 'down', status: 'good' },
+          { id: 'on-time', name: 'On-time delivery %', target: '≥ 85%', actual: '78%', trend: 'up', status: 'warning' },
+          { id: 'forecast', name: 'Forecast accuracy', target: '≥ 80%', actual: '82%', trend: 'stable', status: 'good' },
+        ],
+      },
+      {
+        title: 'Stability & Load',
+        kpis: [
+          { id: 'wip', name: 'WIP per coordinator', target: '≤ 8', actual: 11, trend: 'down', status: 'critical' },
+          { id: 'carryover', name: 'Carryover rate', target: '≤ 15%', actual: '22%', trend: 'up', status: 'warning' },
+          { id: 'blocked', name: 'Blocked work time', target: '↓', actual: '8 hrs', trend: 'down', status: 'good' },
+        ],
+      },
+    ],
+    ownerQuestion: 'Where is flow breaking down this week?',
+  },
+  {
+    id: 'maturity',
+    emoji: '🔵',
+    title: 'MATURITY',
+    subtitle: 'Capability Strength',
+    color: 'blue',
+    sections: [
+      {
+        title: 'Skills & Coverage',
+        kpis: [
+          { id: 'proficiency', name: '% team at target proficiency', target: '75%', actual: '68%', trend: 'up', status: 'warning' },
+          { id: 'skill-growth', name: 'Skill matrix growth rate', target: '↑', actual: '+4%', trend: 'up', status: 'good' },
+          { id: 'cross-skill', name: 'Cross-skill coverage', target: '3 roles', actual: '2.4', trend: 'up', status: 'warning' },
+        ],
+      },
+      {
+        title: 'Team Health & Learning',
+        kpis: [
+          { id: 'engagement', name: 'Engagement/safety score', target: '≥ 4.0', actual: 4.2, trend: 'stable', status: 'good' },
+          { id: 'improvement', name: 'Improvement actions closed', target: '≥ 5/mo', actual: '7', trend: 'up', status: 'good' },
+          { id: 'attrition', name: 'Attrition', target: '≤ 10%', actual: '8%', trend: 'down', status: 'good' },
+        ],
+      },
+    ],
+    ownerQuestion: 'Is the system getting stronger or just busier?',
+  },
+  {
+    id: 'value',
+    emoji: '🟠',
+    title: 'VALUE',
+    subtitle: 'Business & Stakeholder Impact',
+    color: 'amber',
+    sections: [
+      {
+        title: 'Customer & Stakeholder',
+        kpis: [
+          { id: 'satisfaction', name: 'Stakeholder satisfaction', target: '≥ 4.0', actual: 3.8, trend: 'up', status: 'warning' },
+          { id: 'sla', name: 'SLA/SLE compliance', target: '≥ 95%', actual: '92%', trend: 'up', status: 'warning' },
+          { id: 'escalation', name: 'Escalation count', target: '↓', actual: '3', trend: 'down', status: 'good' },
+        ],
+      },
+      {
+        title: 'Financial & Strategic',
+        kpis: [
+          { id: 'cost', name: 'Cost per project', target: '↓', actual: '$24K', trend: 'down', status: 'good' },
+          { id: 'budget', name: 'Budget adherence', target: '≥ 90%', actual: '94%', trend: 'stable', status: 'good' },
+          { id: 'value-realized', name: 'Value realized vs planned', target: '≥ 85%', actual: '81%', trend: 'up', status: 'warning' },
+        ],
+      },
+    ],
+    ownerQuestion: 'Is coordination creating measurable business value?',
+  },
+];
