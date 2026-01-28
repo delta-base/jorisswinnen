@@ -5,6 +5,7 @@ import { Header } from './Header';
 import { PillarNavigation } from './PillarNavigation';
 import { HealthSummary } from './HealthSummary';
 import { WeeklyHighlights } from './WeeklyHighlights';
+import { BottleneckImprovement } from './BottleneckImprovement';
 import { AIChatButton } from './AIChatButton';
 import { AIChatDrawer } from './AIChatDrawer';
 import { dashboardData } from '@/data/dashboardData';
@@ -41,6 +42,9 @@ export const PillarPageLayout = ({ children }: PillarPageLayoutProps) => {
 
         {/* Pillar Content */}
         {children}
+
+        {/* Bottleneck & Improvement Zone */}
+        <BottleneckImprovement />
 
         {/* Footer Note */}
         <div className="text-center py-4">
