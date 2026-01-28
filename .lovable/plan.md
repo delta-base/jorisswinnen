@@ -1,110 +1,65 @@
-Prompt: Add Weekly Highlights to Dashboard
 
-Add a Weekly Highlights section to the dashboard that surfaces the most important insight at a glance for executives.
+# Dynamic Weekly Highlights per Pillar
 
-What to Add
+## Overview
+Make the "Top Project of the Week" and "Watch Out of the Week" highlights dynamic based on the current page. When viewing a specific pillar page (Flow, Maturity, or Value), the highlights will only show KPIs relevant to that pillar.
 
-Create two highlight cards shown side-by-side beneath the Health Summary on:
+## Current vs New Behavior
 
-All pillar pages
+| Page | Current | New |
+|------|---------|-----|
+| Flow Page | Shows best/worst from ALL pillars | Shows best/worst from **Flow KPIs only** |
+| Maturity Page | Shows best/worst from ALL pillars | Shows best/worst from **Maturity KPIs only** |
+| Value Page | Shows best/worst from ALL pillars | Shows best/worst from **Value KPIs only** |
+| Main Dashboard | Shows best/worst from ALL pillars | No change (keeps showing all) |
 
-The main dashboard
+## Technical Changes
 
-Cards:
+### 1. Update WeeklyHighlights Component
+**File: `src/components/WeeklyHighlights.tsx`**
 
-Top Project of the Week
+Add an optional `pillar` prop to filter highlights:
+- When `pillar` is provided → filter columns to only include that pillar's data
+- When `pillar` is undefined → show highlights from all columns (current behavior for main dashboard)
 
-Celebrates the best-performing project or KPI
+### 2. Update PillarPageLayout
+**File: `src/components/PillarPageLayout.tsx`**
 
-Watch Out of the Week
+Pass the current pillar to the `WeeklyHighlights` component:
+- Already has `currentPillar` detection from route
+- Simply pass it: `<WeeklyHighlights columns={dashboardData} pillar={currentPillar} />`
 
-Flags the most critical issue needing attention
+### 3. Keep Index.tsx Unchanged
+The main dashboard will continue showing highlights across all pillars (no `pillar` prop passed).
 
-Card Content
+## Files to Modify
 
-Each card shows:
+| File | Changes |
+|------|---------|
+| `src/components/WeeklyHighlights.tsx` | Add optional `pillar` prop, filter columns before computing highlights |
+| `src/components/PillarPageLayout.tsx` | Pass `currentPillar` to `WeeklyHighlights` |
 
-Icon + color accent
+## Implementation Details
 
-🏆 Green = Top Project
+```text
+WeeklyHighlights Component Changes:
+1. Add prop: pillar?: 'flow' | 'maturity' | 'value'
+2. Filter logic:
+   - If pillar is set → filter columns to only include matching pillar
+   - If pillar is undefined → use all columns
+3. Pass filtered columns to getTopHighlight() and getWatchOutHighlight()
+```
 
-⚠️ Red = Watch Out
+## Example Results
 
-Project or KPI name
+**On Flow Page:**
+- Top: "Lead Time (order → delivery)" - 12 days achieved (target ↓) — Improving
+- Watch Out: "WIP per coordinator" - Currently 11 (target ≤8) — Critical attention needed
 
-One-line description
+**On Maturity Page:**
+- Top: "Skill matrix growth rate" - +4% achieved (target ↑) — Improving
+- Watch Out: "% team at target proficiency" - Currently 68% (target 75%) — Needs monitoring
 
-Key metric (actual vs target)
-
-Keep it compact and scannable.
-
-Selection Logic
-
-Top Project
-
-KPI status = good
-
-Prefer improving trends
-
-Choose the largest positive gap vs target
-(or highest-scoring project)
-
-Watch Out
-
-KPI status = critical (then warning)
-
-Prefer worsening trends
-
-Choose the largest negative gap or highest urgency
-
-Technical Requirements
-
-Data Logic
-
-File: src/data/weeklyHighlights.ts
-
-Functions:
-
-getTopHighlight()
-
-getWatchOutHighlight()
-
-Inputs include KPI status, trend, and target gap
-
-UI Component
-
-File: src/components/WeeklyHighlights.tsx
-
-Two cards using existing design tokens
-
-Trophy + alert icons
-
-Subtle entrance animation
-
-Integration
-
-src/components/PillarPageLayout.tsx → place below HealthSummary
-
-src/pages/Index.tsx → include on main dashboard
-
-Data Type
-interface WeeklyHighlight {
-  id: string;
-  type: 'top' | 'watchout';
-  kpiId: string;
-  kpiName: string;
-  pillar: 'flow' | 'maturity' | 'value';
-  actual: string | number;
-  target: string;
-  description: string;
-}
-
-Example Output
-
-Top Project of the Week
-🏆 Improvement Actions Closed
-7 completed this month (target ≥5) — Exceeding expectations.
-
-Watch Out of the Week
-⚠️ WIP per Coordinator
-Currently 11 (target ≤8) — Flow is constrained.
+**On Value Page:**
+- Top: "Cost per project" - $24K achieved (target ↓) — Improving
+- Watch Out: "Stakeholder satisfaction" - Currently 3.8 (target ≥4.0) — Needs monitoring
