@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { DashboardColumn } from '@/types/dashboard';
 import { formatDashboardContext } from '@/lib/formatDashboardContext';
 
@@ -18,48 +18,8 @@ export function useOwnerQA({ column, allColumns }: UseOwnerQAProps) {
   const [messages, setMessages] = useState<QAMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [streamingContent, setStreamingContent] = useState('');
-  const sessionTokenRef = useRef<string | null>(null);
-  const isInitializingRef = useRef(false);
-
-  // Initialize session token on mount (once per page load)
-  useEffect(() => {
-    const initSession = async () => {
-      if (sessionTokenRef.current || isInitializingRef.current) return;
-      
-      isInitializingRef.current = true;
-      try {
-        const response = await fetch(CHAT_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          },
-          body: JSON.stringify({}),
-        });
-        
-        if (response.ok) {
-          const data = await response.json();
-          if (data.sessionToken) {
-            sessionTokenRef.current = data.sessionToken;
-          }
-        }
-      } catch (err) {
-        console.error('Failed to initialize QA session:', err);
-      } finally {
-        isInitializingRef.current = false;
-      }
-    };
-    
-    initSession();
-  }, []);
 
   const sendAnswer = useCallback(async (userAnswer: string) => {
-    // Ensure we have a session token
-    if (!sessionTokenRef.current) {
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Error: Session not initialized. Please refresh the page.' }]);
-      return;
-    }
-
     const userMessage: QAMessage = { role: 'user', content: userAnswer };
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
@@ -73,7 +33,6 @@ export function useOwnerQA({ column, allColumns }: UseOwnerQAProps) {
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          'x-session-token': sessionTokenRef.current,
         },
         body: JSON.stringify({
           messages: [

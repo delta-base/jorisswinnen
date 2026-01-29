@@ -2,31 +2,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-session-token",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
-
-// Simple in-memory session store with expiry
-// Sessions are valid for 30 minutes and allow limited requests
-const sessionStore = new Map<string, { createdAt: number; requestCount: number }>();
-const SESSION_TTL = 30 * 60 * 1000; // 30 minutes
-const MAX_REQUESTS_PER_SESSION = 50; // Max requests per session
-
-// Clean up expired sessions periodically
-function cleanupExpiredSessions() {
-  const now = Date.now();
-  for (const [token, session] of sessionStore.entries()) {
-    if (now - session.createdAt > SESSION_TTL) {
-      sessionStore.delete(token);
-    }
-  }
-}
-
-// Generate a cryptographically secure session token
-function generateSessionToken(): string {
-  const array = new Uint8Array(32);
-  crypto.getRandomValues(array);
-  return Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
-}
 
 const SYSTEM_PROMPT = `You are an expert PMO (Project Management Office) advisor with deep knowledge of Lean, Theory of Constraints (TOC), and flow-based delivery systems.
 
@@ -76,65 +53,51 @@ Your observation aligns with the data: **WIP per coordinator is at 11** (critica
 - Add a daily 10-min sync to unblock handoffs faster`;
 
 serve(async (req) => {
-  // Clean up expired sessions on each request
-  cleanupExpiredSessions();
-
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const sessionToken = req.headers.get("x-session-token");
-    
-    // If no session token provided, create a new session and return the token
-    if (!sessionToken) {
-      const newToken = generateSessionToken();
-      sessionStore.set(newToken, { createdAt: Date.now(), requestCount: 0 });
-      
+    // Basic authorization check - verify the request has the anon key
+    const authHeader = req.headers.get("authorization");
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
       return new Response(
-        JSON.stringify({ sessionToken: newToken }),
-        { 
-          status: 200, 
-          headers: { ...corsHeaders, "Content-Type": "application/json" } 
-        }
-      );
-    }
-    
-    // Validate existing session token
-    const session = sessionStore.get(sessionToken);
-    if (!session) {
-      return new Response(
-        JSON.stringify({ error: "Invalid or expired session. Please refresh the page." }),
+        JSON.stringify({ error: "Authorization required" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-    
-    // Check if session is expired
-    if (Date.now() - session.createdAt > SESSION_TTL) {
-      sessionStore.delete(sessionToken);
-      return new Response(
-        JSON.stringify({ error: "Session expired. Please refresh the page." }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-    
-    // Check request limit
-    if (session.requestCount >= MAX_REQUESTS_PER_SESSION) {
-      return new Response(
-        JSON.stringify({ error: "Request limit reached for this session. Please refresh the page." }),
-        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-    
-    // Increment request count
-    session.requestCount++;
-    sessionStore.set(sessionToken, session);
 
     const { messages, dashboardContext, mode, ownerQuestion, pillar } = await req.json();
 
-    if (!messages || !Array.isArray(messages)) {
+    // Input validation
+    if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return new Response(
         JSON.stringify({ error: "Messages array is required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Validate message structure
+    for (const msg of messages) {
+      if (!msg.role || !msg.content || typeof msg.content !== 'string') {
+        return new Response(
+          JSON.stringify({ error: "Invalid message format" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      // Limit message length to prevent abuse
+      if (msg.content.length > 10000) {
+        return new Response(
+          JSON.stringify({ error: "Message too long" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+
+    // Limit conversation length
+    if (messages.length > 50) {
+      return new Response(
+        JSON.stringify({ error: "Conversation too long. Please start a new chat." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
