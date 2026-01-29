@@ -1,193 +1,112 @@
 
 
-# AI Assistant Audience-Based Question Sets
+# Move System Health Banner to Header
 
 ## Overview
-Add a dropdown menu to the AI Assistant that allows users to switch between two audience profiles: **Executives** (strategic, outcome-focused) and **Delivery Teams** (practical, action-oriented). Each audience will have 5 themed question sets with 4 questions each.
+Move the System Health summary (circular gauge + pillar scores) from its current position below the header into the sticky top navigation bar, aligned to the right side. This creates a more compact layout where executives can always see the health status while navigating.
 
-## Current State
-- AI Assistant shows 4 static suggested questions based on the current pillar (flow, maturity, value)
-- No audience selection capability
-- Questions are hardcoded in `formatDashboardContext.ts`
-
-## New User Experience
+## Current Layout
 
 ```text
-+------------------------------------------+
-|  AI Assistant                       [x]  |
-+------------------------------------------+
-| Ask me anything about your KPIs...       |
-|                                          |
-| [Executives        v]  <- Audience Select|
-|                                          |
-| Business Value & Outcomes:               |
-| +--------------------------------------+ |
-| | Are we creating measurable business  | |
-| | value from our investments?          | |
-| +--------------------------------------+ |
-| +--------------------------------------+ |
-| | Which KPIs best indicate progress... | |
-| +--------------------------------------+ |
-| ...                                      |
-|                                          |
-| Stakeholders & Confidence:               |
-| +--------------------------------------+ |
-| | Where is stakeholder confidence...   | |
-| +--------------------------------------+ |
-| ...                                      |
-+------------------------------------------+
+┌─────────────────────────────────────────────────────────────┐
+│ [Logo] LivePulse                    Last updated: Jan 29   │  <- Header
+└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│ [Gauge 67%]  System Health    ⚡Flow 72%  🧠Maturity 58%   │  <- Separate HealthSummary
+└─────────────────────────────────────────────────────────────┘
 ```
 
-## Question Sets Structure
+## New Layout
 
-### Executives (Strategic, Outcome-Focused)
-
-| Set | Theme | Questions |
-|-----|-------|-----------|
-| 1 | Business Value & Outcomes | 4 questions about value creation, KPI progress, value leakage, outcome risks |
-| 2 | Stakeholders & Confidence | 4 questions about confidence, relationships, alignment, trust |
-| 3 | Performance & Risk | 4 questions about trends, SLA exposure, hidden risks, decisions |
-| 4 | Investment & Prioritization | 4 questions about funding, resources, initiative status, trade-offs |
-| 5 | Direction & Accountability | 4 questions about focus, ownership, delayed decisions, interventions |
-
-### Delivery Teams (Practical, Action-Oriented)
-
-| Set | Theme | Questions |
-|-----|-------|-----------|
-| 1 | Day-to-Day Performance | 4 questions about missing KPIs, delays, rework patterns, quick fixes |
-| 2 | Stakeholder Experience | 4 questions about satisfaction, feedback, handoffs, improvements |
-| 3 | Process & Flow | 4 questions about bottlenecks, waste, SLA breakdowns, flow improvements |
-| 4 | Quality & Reliability | 4 questions about errors, firefighting, predictable issues, prevention |
-| 5 | Improvement & Ownership | 4 questions about priorities, ownership, leadership support, measurement |
+```text
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ [Logo] LivePulse                      [Gauge] 67%  ⚡72%  🧠58%  💎70%    │
+│ Delivery Health Cockpit                System Health  Flow  Maturity Value │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
 
 ## Technical Changes
 
-### 1. Create Question Data File
-**New file: `src/data/audienceQuestions.ts`**
+### 1. Update Header Component
+**File: `src/components/Header.tsx`**
 
-Create a structured data file containing all questions organized by audience and set:
+- Accept `columns` prop (DashboardColumn[]) to calculate health scores
+- Add the health gauge and pillar scores to the right side of the header
+- Use a compact layout with smaller gauge (60px instead of 80px)
+- Move the "Last updated" timestamp to a less prominent position or remove it
+- Make the health display responsive (hide pillar breakdown on mobile, show on lg+)
 
+### 2. Update Index Page
+**File: `src/pages/Index.tsx`**
+
+- Pass `columns` prop to Header component
+- Remove the standalone `<HealthSummary columns={columns} />` from the main content
+
+### 3. Update PillarPageLayout
+**File: `src/components/PillarPageLayout.tsx`**
+
+- Pass `dashboardData` to Header component
+- Remove the standalone `<HealthSummary columns={dashboardData} />` from main content
+
+## Detailed Implementation
+
+### Header Props Change
 ```text
-Structure:
-- audienceQuestions object with 'executive' and 'delivery' keys
-- Each audience contains an array of 5 sets
-- Each set has: title (string) and questions (string[])
+Before: { lastUpdated: string }
+After:  { lastUpdated: string; columns: DashboardColumn[] }
 ```
 
-### 2. Update AIChatDrawer Component
-**File: `src/components/AIChatDrawer.tsx`**
-
-Changes:
-- Import Select components from `@/components/ui/select`
-- Import `audienceQuestions` from `@/data/audienceQuestions`
-- Add `audience` state: `useState<'executive' | 'delivery'>('executive')`
-- Replace static suggested questions with audience-based question sets
-- Add Select dropdown in the empty state UI
-- Group questions by set title with visual separators
-- Update import for icons (add Users, Briefcase)
-
-### 3. Remove Old Function (Optional)
-**File: `src/lib/formatDashboardContext.ts`**
-
-The `getSuggestedQuestions()` function can be removed or kept as fallback since it will no longer be used by the chat drawer.
-
-## UI Layout Changes
-
-### Header Section
-No changes - keeps current sparkle icon and title
-
-### Empty State (No Messages)
+### Header Layout Structure
 ```text
-Before:
-- Static intro text
-- "Suggested Questions" label
-- 4 wrapped question buttons
-
-After:
-- Static intro text
-- Audience selector dropdown (Executive / Delivery Teams)
-- Question sets rendered in groups:
-  - Set title (e.g., "Business Value & Outcomes")
-  - 4 question buttons per set
-  - Visual separator between sets
+<header>
+  <container>
+    <flex justify-between>
+      <!-- Left: Logo -->
+      <div>
+        [Activity Icon] LivePulse
+        Delivery System Health Cockpit
+      </div>
+      
+      <!-- Right: Health Summary (compact) -->
+      <div flex items-center gap-6>
+        <!-- Overall Gauge (smaller) -->
+        <div flex items-center gap-2>
+          <svg 60x60 gauge />
+          <div>
+            <span>System Health</span>
+            <span>Last updated: ...</span>
+          </div>
+        </div>
+        
+        <!-- Pillar Scores (hidden on mobile) -->
+        <div hidden lg:flex gap-4>
+          <div>⚡ Flow 72%</div>
+          <div>🧠 Maturity 58%</div>
+          <div>💎 Value 70%</div>
+        </div>
+      </div>
+    </flex>
+  </container>
+</header>
 ```
 
-### Styling Details
-- Dropdown uses existing Select component (proper z-index, solid background)
-- Question buttons remain as current (bg-muted, hover states)
-- Set titles styled as small uppercase labels
-- Sets separated by subtle dividers or spacing (space-y-6)
+### Compact Gauge Sizing
+- Reduce gauge from 80px to 60px diameter
+- Reduce stroke width from 6 to 5
+- Smaller font for percentage (text-lg instead of text-xl)
+
+## Responsive Behavior
+
+| Viewport | Display |
+|----------|---------|
+| Mobile (< lg) | Logo + Overall gauge only |
+| Desktop (lg+) | Logo + Gauge + All 3 pillar scores |
 
 ## Files to Modify
 
-| File | Action | Changes |
-|------|--------|---------|
-| `src/data/audienceQuestions.ts` | CREATE | New file with all 40 questions organized by audience/set |
-| `src/components/AIChatDrawer.tsx` | MODIFY | Add audience state, Select dropdown, grouped question rendering |
-
-## Full Question Content
-
-### Executives - Questions
-
-**Set 1: Business Value & Outcomes**
-1. Are we creating measurable business value from our investments?
-2. Which KPIs best indicate progress toward strategic goals?
-3. Where is value leakage occurring across the portfolio?
-4. What outcomes are at risk if trends continue unchanged?
-
-**Set 2: Stakeholders & Confidence**
-1. Where is stakeholder confidence eroding, and why?
-2. Which relationships represent the highest strategic risk?
-3. How well does delivery align with executive expectations?
-4. What would materially improve stakeholder trust this quarter?
-
-**Set 3: Performance & Risk**
-1. Which performance trends pose the greatest business risk?
-2. Where are we exposed due to persistent SLA or quality issues?
-3. What risks are not visible in headline KPIs?
-4. What decisions are required now to prevent future impact?
-
-**Set 4: Investment & Prioritization**
-1. Are we funding the right initiatives at the right level?
-2. Where should we reallocate resources to maximize returns?
-3. Which initiatives should be accelerated, paused, or stopped?
-4. What trade-offs must we make to improve overall performance?
-
-**Set 5: Direction & Accountability**
-1. What should leadership focus on in the next 90 days?
-2. Where do we need clearer ownership or accountability?
-3. What decisions are we delaying that are hurting performance?
-4. How will we know if interventions are working?
-
-### Delivery Teams - Questions
-
-**Set 1: Day-to-Day Performance**
-1. Which KPIs are we consistently missing, and why?
-2. Where is work taking longer than expected?
-3. What patterns do we see in rework or defects?
-4. Which issues are within our control to fix quickly?
-
-**Set 2: Stakeholder Experience**
-1. Where are stakeholders most dissatisfied with delivery?
-2. What feedback do we keep hearing but haven't addressed?
-3. Which handoffs cause the most friction?
-4. What would most improve the stakeholder experience right now?
-
-**Set 3: Process & Flow**
-1. Where are bottlenecks slowing progress?
-2. Which steps add little value but consume time?
-3. Where do SLAs break down in practice?
-4. What small changes could improve flow immediately?
-
-**Set 4: Quality & Reliability**
-1. Where are errors, defects, or delays recurring?
-2. What's driving last-minute firefighting?
-3. Which quality issues are predictable but unmanaged?
-4. How can we prevent the same problems from repeating?
-
-**Set 5: Improvement & Ownership**
-1. What's the single biggest improvement we could make this sprint/month?
-2. Where do we need clearer ownership or decisions?
-3. What support or decisions do we need from leadership?
-4. How will we measure whether changes actually worked?
+| File | Changes |
+|------|---------|
+| `src/components/Header.tsx` | Add columns prop, integrate compact health display |
+| `src/pages/Index.tsx` | Pass columns to Header, remove HealthSummary |
+| `src/components/PillarPageLayout.tsx` | Pass columns to Header, remove HealthSummary |
 
