@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { dashboardData } from '@/data/dashboardData';
 import { formatDashboardContext } from '@/lib/formatDashboardContext';
 
@@ -13,10 +13,50 @@ export function useAIChat(currentPillar: 'flow' | 'maturity' | 'value') {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const sessionTokenRef = useRef<string | null>(null);
+  const isInitializingRef = useRef(false);
+
+  // Initialize session token on mount (once per page load)
+  useEffect(() => {
+    const initSession = async () => {
+      if (sessionTokenRef.current || isInitializingRef.current) return;
+      
+      isInitializingRef.current = true;
+      try {
+        const response = await fetch(CHAT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({}),
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          if (data.sessionToken) {
+            sessionTokenRef.current = data.sessionToken;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to initialize chat session:', err);
+      } finally {
+        isInitializingRef.current = false;
+      }
+    };
+    
+    initSession();
+  }, []);
 
   const sendMessage = useCallback(
     async (userMessage: string) => {
       if (!userMessage.trim() || isLoading) return;
+
+      // Ensure we have a session token
+      if (!sessionTokenRef.current) {
+        setError('Chat session not initialized. Please refresh the page.');
+        return;
+      }
 
       const userMsg: Message = { role: 'user', content: userMessage.trim() };
       setMessages((prev) => [...prev, userMsg]);
@@ -46,6 +86,7 @@ export function useAIChat(currentPillar: 'flow' | 'maturity' | 'value') {
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            'x-session-token': sessionTokenRef.current,
           },
           body: JSON.stringify({
             messages: [...messages, userMsg],
