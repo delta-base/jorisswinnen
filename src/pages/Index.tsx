@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { dashboardData } from '@/data/dashboardData';
 import { Header } from '@/components/Header';
-import { HealthSummary } from '@/components/HealthSummary';
 import { WeeklyHighlights } from '@/components/WeeklyHighlights';
 import { DashboardColumnCard } from '@/components/DashboardColumnCard';
 import { BottleneckImprovement } from '@/components/BottleneckImprovement';
@@ -21,12 +20,9 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header lastUpdated={lastUpdated} />
+      <Header lastUpdated={lastUpdated} columns={columns} />
 
       <main className="container mx-auto px-4 lg:px-8 py-6 space-y-6">
-        {/* Health Summary */}
-        <HealthSummary columns={columns} />
-
         {/* Weekly Highlights */}
         <WeeklyHighlights columns={columns} />
 

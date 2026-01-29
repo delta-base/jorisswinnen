@@ -1,10 +1,44 @@
-import { Activity, Calendar } from 'lucide-react';
+import { useMemo } from 'react';
+import { Activity } from 'lucide-react';
+import { DashboardColumn } from '@/types/dashboard';
+import { cn } from '@/lib/utils';
 
 interface HeaderProps {
   lastUpdated: string;
+  columns: DashboardColumn[];
 }
 
-export const Header = ({ lastUpdated }: HeaderProps) => {
+export const Header = ({ lastUpdated, columns }: HeaderProps) => {
+  const scores = useMemo(() => {
+    return columns.map((col) => {
+      const allKpis = col.sections.flatMap((s) => s.kpis);
+      const goodCount = allKpis.filter((k) => k.status === 'good').length;
+      const total = allKpis.length;
+      const percentage = Math.round((goodCount / total) * 100);
+      
+      return {
+        id: col.id,
+        emoji: col.emoji,
+        title: col.title,
+        percentage,
+      };
+    });
+  }, [columns]);
+
+  const overallScore = Math.round(scores.reduce((sum, s) => sum + s.percentage, 0) / scores.length);
+
+  const getScoreColor = (pct: number) => {
+    if (pct >= 70) return 'text-status-green';
+    if (pct >= 50) return 'text-status-amber';
+    return 'text-status-red';
+  };
+
+  const getStrokeColor = (pct: number) => {
+    if (pct >= 70) return 'hsl(142, 71%, 40%)';
+    if (pct >= 50) return 'hsl(38, 92%, 45%)';
+    return 'hsl(0, 84%, 55%)';
+  };
+
   return (
     <header className="bg-card/95 backdrop-blur-md border-b border-border sticky top-0 z-50 shadow-sm">
       <div className="container mx-auto px-4 lg:px-8">
@@ -20,10 +54,60 @@ export const Header = ({ lastUpdated }: HeaderProps) => {
             </div>
           </div>
 
-          {/* Last Updated */}
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Calendar className="h-4 w-4" />
-            <span>Last updated: {lastUpdated}</span>
+          {/* Right: Health Summary (compact) */}
+          <div className="flex items-center gap-4 lg:gap-6">
+            {/* Overall Gauge */}
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <svg className="w-12 h-12 -rotate-90">
+                  <circle
+                    cx="24"
+                    cy="24"
+                    r="20"
+                    fill="none"
+                    stroke="hsl(220, 13%, 91%)"
+                    strokeWidth="5"
+                  />
+                  <circle
+                    cx="24"
+                    cy="24"
+                    r="20"
+                    fill="none"
+                    stroke={getStrokeColor(overallScore)}
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeDasharray={`${overallScore * 1.26} 126`}
+                    className="transition-all duration-1000"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className={cn('text-sm font-bold font-mono', getScoreColor(overallScore))}>
+                    {overallScore}%
+                  </span>
+                </div>
+              </div>
+              <div className="hidden sm:block">
+                <span className="text-sm font-medium text-foreground">System Health</span>
+                <p className="text-xs text-muted-foreground">{lastUpdated}</p>
+              </div>
+            </div>
+
+            {/* Pillar Scores (hidden on mobile) */}
+            <div className="hidden lg:flex items-center gap-4">
+              {scores.map((score) => (
+                <div key={score.id} className="text-center">
+                  <div className="flex items-center gap-1">
+                    <span className="text-sm">{score.emoji}</span>
+                    <span className="text-xs font-medium text-muted-foreground uppercase">
+                      {score.title}
+                    </span>
+                  </div>
+                  <span className={cn('text-lg font-bold font-mono', getScoreColor(score.percentage))}>
+                    {score.percentage}%
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
