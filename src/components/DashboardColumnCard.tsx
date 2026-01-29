@@ -106,8 +106,8 @@ export const DashboardColumnCard = ({ column, allColumns, onAnswerSubmit, fullWi
 
       {/* KPI Sections */}
       <div className={cn("flex-1 px-4 py-3 space-y-4", fullWidth && "px-6 py-4 space-y-6")}>
-        {column.sections.map((section) => (
-          <div key={section.title}>
+        {column.sections.map((section, index) => (
+          <div key={section.title} className={cn(index > 0 && (fullWidth ? "mt-8" : "mt-6"))}>
             <h3 className={cn(
               "text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-3",
               fullWidth && "text-sm mb-3"
