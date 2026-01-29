@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Send, X, Loader2, Trash2, Sparkles } from 'lucide-react';
+import { Send, X, Loader2, Trash2, Sparkles, Briefcase, Users } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAIChat, Message } from '@/hooks/useAIChat';
-import { getSuggestedQuestions } from '@/lib/formatDashboardContext';
+import { audienceQuestions, audienceLabels, AudienceType } from '@/data/audienceQuestions';
 import { cn } from '@/lib/utils';
 
 interface AIChatDrawerProps {
@@ -18,10 +19,11 @@ interface AIChatDrawerProps {
 export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawerProps) => {
   const { messages, isLoading, error, sendMessage, clearMessages } = useAIChat(currentPillar);
   const [input, setInput] = useState('');
+  const [audience, setAudience] = useState<AudienceType>('executive');
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const suggestedQuestions = getSuggestedQuestions(currentPillar);
+  const questionSets = audienceQuestions[audience];
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -101,22 +103,54 @@ export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawer
                 <p className="text-sm text-muted-foreground">
                   Ask me anything about your KPIs, trends, or how to improve performance.
                 </p>
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                    Suggested Questions
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {suggestedQuestions.map((question, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleSuggestionClick(question)}
-                        disabled={isLoading}
-                        className="text-left text-sm px-3 py-2 rounded-lg bg-muted hover:bg-muted/80 transition-colors disabled:opacity-50"
-                      >
-                        {question}
-                      </button>
-                    ))}
-                  </div>
+                
+                <Select value={audience} onValueChange={(value: AudienceType) => setAudience(value)}>
+                  <SelectTrigger className="w-full bg-background">
+                    <div className="flex items-center gap-2">
+                      {audience === 'executive' ? (
+                        <Briefcase className="h-4 w-4" />
+                      ) : (
+                        <Users className="h-4 w-4" />
+                      )}
+                      <SelectValue />
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent className="bg-popover z-50">
+                    <SelectItem value="executive">
+                      <div className="flex items-center gap-2">
+                        <Briefcase className="h-4 w-4" />
+                        <span>{audienceLabels.executive}</span>
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="delivery">
+                      <div className="flex items-center gap-2">
+                        <Users className="h-4 w-4" />
+                        <span>{audienceLabels.delivery}</span>
+                      </div>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <div className="space-y-6">
+                  {questionSets.map((set, setIndex) => (
+                    <div key={set.title} className="space-y-2">
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                        {set.title}
+                      </p>
+                      <div className="flex flex-col gap-2">
+                        {set.questions.map((question, index) => (
+                          <button
+                            key={index}
+                            onClick={() => handleSuggestionClick(question)}
+                            disabled={isLoading}
+                            className="text-left text-sm px-3 py-2 rounded-lg bg-muted hover:bg-muted/80 transition-colors disabled:opacity-50"
+                          >
+                            {question}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}

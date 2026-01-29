@@ -1,0 +1,108 @@
+export type AudienceType = 'executive' | 'delivery';
+
+export interface QuestionSet {
+  title: string;
+  questions: string[];
+}
+
+export const audienceQuestions: Record<AudienceType, QuestionSet[]> = {
+  executive: [
+    {
+      title: 'Business Value & Outcomes',
+      questions: [
+        'Are we creating measurable business value from our investments?',
+        'Which KPIs best indicate progress toward strategic goals?',
+        'Where is value leakage occurring across the portfolio?',
+        'What outcomes are at risk if trends continue unchanged?',
+      ],
+    },
+    {
+      title: 'Stakeholders & Confidence',
+      questions: [
+        'Where is stakeholder confidence eroding, and why?',
+        'Which relationships represent the highest strategic risk?',
+        'How well does delivery align with executive expectations?',
+        'What would materially improve stakeholder trust this quarter?',
+      ],
+    },
+    {
+      title: 'Performance & Risk',
+      questions: [
+        'Which performance trends pose the greatest business risk?',
+        'Where are we exposed due to persistent SLA or quality issues?',
+        'What risks are not visible in headline KPIs?',
+        'What decisions are required now to prevent future impact?',
+      ],
+    },
+    {
+      title: 'Investment & Prioritization',
+      questions: [
+        'Are we funding the right initiatives at the right level?',
+        'Where should we reallocate resources to maximize returns?',
+        'Which initiatives should be accelerated, paused, or stopped?',
+        'What trade-offs must we make to improve overall performance?',
+      ],
+    },
+    {
+      title: 'Direction & Accountability',
+      questions: [
+        'What should leadership focus on in the next 90 days?',
+        'Where do we need clearer ownership or accountability?',
+        'What decisions are we delaying that are hurting performance?',
+        'How will we know if interventions are working?',
+      ],
+    },
+  ],
+  delivery: [
+    {
+      title: 'Day-to-Day Performance',
+      questions: [
+        'Which KPIs are we consistently missing, and why?',
+        'Where is work taking longer than expected?',
+        'What patterns do we see in rework or defects?',
+        'Which issues are within our control to fix quickly?',
+      ],
+    },
+    {
+      title: 'Stakeholder Experience',
+      questions: [
+        'Where are stakeholders most dissatisfied with delivery?',
+        'What feedback do we keep hearing but haven\'t addressed?',
+        'Which handoffs cause the most friction?',
+        'What would most improve the stakeholder experience right now?',
+      ],
+    },
+    {
+      title: 'Process & Flow',
+      questions: [
+        'Where are bottlenecks slowing progress?',
+        'Which steps add little value but consume time?',
+        'Where do SLAs break down in practice?',
+        'What small changes could improve flow immediately?',
+      ],
+    },
+    {
+      title: 'Quality & Reliability',
+      questions: [
+        'Where are errors, defects, or delays recurring?',
+        'What\'s driving last-minute firefighting?',
+        'Which quality issues are predictable but unmanaged?',
+        'How can we prevent the same problems from repeating?',
+      ],
+    },
+    {
+      title: 'Improvement & Ownership',
+      questions: [
+        'What\'s the single biggest improvement we could make this sprint/month?',
+        'Where do we need clearer ownership or decisions?',
+        'What support or decisions do we need from leadership?',
+        'How will we measure whether changes actually worked?',
+      ],
+    },
+  ],
+};
+
+export const audienceLabels: Record<AudienceType, string> = {
+  executive: 'Executives',
+  delivery: 'Delivery Teams',
+};
