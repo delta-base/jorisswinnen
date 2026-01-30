@@ -5,6 +5,7 @@ export interface KPI {
   actual: string | number;
   trend: 'up' | 'down' | 'stable';
   status: 'good' | 'warning' | 'critical';
+  description?: string;
 }
 
 export interface KPISection {
