@@ -127,7 +127,7 @@ export const DashboardColumnCard = ({ column, allColumns, onAnswerSubmit, fullWi
             {/* KPI Rows */}
             <div className="divide-y divide-border/50">
               {section.kpis.map((kpi) => (
-                <KPIRow key={kpi.id} kpi={kpi} fullWidth={fullWidth} />
+                <KPIRow key={kpi.id} kpi={kpi} fullWidth={fullWidth} pillarColor={column.color} />
               ))}
             </div>
           </div>
