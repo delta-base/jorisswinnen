@@ -10,9 +10,10 @@ import {
 interface KPIRowProps {
   kpi: KPI;
   fullWidth?: boolean;
+  pillarColor?: 'green' | 'blue' | 'amber';
 }
 
-export const KPIRow = ({ kpi, fullWidth = false }: KPIRowProps) => {
+export const KPIRow = ({ kpi, fullWidth = false, pillarColor = 'amber' }: KPIRowProps) => {
   const TrendIcon = kpi.trend === 'up' ? TrendingUp : kpi.trend === 'down' ? TrendingDown : Minus;
   
   const statusColors = {
@@ -25,6 +26,21 @@ export const KPIRow = ({ kpi, fullWidth = false }: KPIRowProps) => {
     up: 'text-status-green',
     down: 'text-status-green',
     stable: 'text-muted-foreground',
+  };
+
+  const tooltipStyles = {
+    green: {
+      bg: 'bg-status-green/15 border-status-green/30',
+      text: 'text-status-green',
+    },
+    blue: {
+      bg: 'bg-blue-500/15 border-blue-500/30',
+      text: 'text-blue-600',
+    },
+    amber: {
+      bg: 'bg-status-amber/15 border-status-amber/30',
+      text: 'text-status-amber',
+    },
   };
 
   const rowContent = (
@@ -57,10 +73,10 @@ export const KPIRow = ({ kpi, fullWidth = false }: KPIRowProps) => {
         side="left" 
         align="center"
         sideOffset={8}
-        className="w-48 bg-status-amber/15 border-status-amber/30 shadow-lg"
+        className={cn("w-48 shadow-lg", tooltipStyles[pillarColor].bg)}
       >
         <div className="space-y-1">
-          <p className="text-xs font-medium text-status-amber uppercase tracking-wide">Why this matters</p>
+          <p className={cn("text-xs font-medium uppercase tracking-wide", tooltipStyles[pillarColor].text)}>Why this matters</p>
           <p className="text-sm font-semibold text-foreground">{kpi.description}</p>
         </div>
       </HoverCardContent>
