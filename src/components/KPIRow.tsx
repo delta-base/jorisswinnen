@@ -24,7 +24,7 @@ export const KPIRow = ({ kpi, fullWidth = false, pillarColor = 'amber' }: KPIRow
 
   const trendColors = {
     up: 'text-status-green',
-    down: 'text-status-green',
+    down: 'text-status-red',
     stable: 'text-muted-foreground',
   };
 
