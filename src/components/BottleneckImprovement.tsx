@@ -21,6 +21,26 @@ interface Experiment {
   result: string;
 }
 
+interface ImpactTask {
+  id: string;
+  task: string;
+  value: number;
+  urgency: number;
+  effort: number;
+}
+
+const getPriorityColor = (score: number) => {
+  if (score >= 5) return 'bg-green-500/20 text-green-700 dark:text-green-400';
+  if (score >= 2) return 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400';
+  return 'bg-red-500/20 text-red-700 dark:text-red-400';
+};
+
+const getPriorityLabel = (score: number) => {
+  if (score >= 5) return 'Do First';
+  if (score >= 2) return 'Plan';
+  return 'Defer';
+};
+
 interface ConstraintConfig {
   key: string;
   label: string;
@@ -59,6 +79,12 @@ const pillarLabels: Record<PillarType, { emoji: string; name: string }> = {
 
 export const BottleneckImprovement = ({ pillar }: BottleneckImprovementProps) => {
   const [constraints, setConstraints] = useState<Record<string, string>>({});
+  const [targetCondition, setTargetCondition] = useState<string>('');
+  const [impactTasks, setImpactTasks] = useState<ImpactTask[]>([
+    { id: '1', task: '', value: 3, urgency: 3, effort: 3 },
+    { id: '2', task: '', value: 3, urgency: 3, effort: 3 },
+    { id: '3', task: '', value: 3, urgency: 3, effort: 3 },
+  ]);
 
   const [experiments, setExperiments] = useState<Experiment[]>([
     { id: '1', hypothesis: '', action: '', owner: '', due: '', result: '' },
@@ -75,6 +101,14 @@ export const BottleneckImprovement = ({ pillar }: BottleneckImprovementProps) =>
       prev.map((exp) => (exp.id === id ? { ...exp, [field]: value } : exp))
     );
   };
+
+  const updateImpactTask = (id: string, field: keyof ImpactTask, value: string | number) => {
+    setImpactTasks((prev) =>
+      prev.map((task) => (task.id === id ? { ...task, [field]: value } : task))
+    );
+  };
+
+  const calculateScore = (task: ImpactTask) => (task.value + task.urgency) - task.effort;
 
   const getConstraintsToRender = () => {
     if (pillar) {
@@ -138,6 +172,97 @@ export const BottleneckImprovement = ({ pillar }: BottleneckImprovementProps) =>
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Target Condition Section */}
+        <div className="space-y-4">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+            🎯 Target Condition
+          </h3>
+          <Textarea
+            placeholder="What does 'better' look like? Describe the desired future state..."
+            value={targetCondition}
+            onChange={(e) => setTargetCondition(e.target.value)}
+            className="min-h-[80px] bg-background"
+          />
+        </div>
+
+        {/* Task Impact Matrix Section */}
+        <div className="space-y-4">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+            📊 Task Impact Matrix
+            <span className="text-xs font-normal text-muted-foreground">
+              Score = (Value + Urgency) - Effort
+            </span>
+          </h3>
+          <div className="rounded-md border bg-background overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/50">
+                  <TableHead className="w-[40%] font-semibold">Task</TableHead>
+                  <TableHead className="w-[12%] text-center font-semibold">Value</TableHead>
+                  <TableHead className="w-[12%] text-center font-semibold">Urgency</TableHead>
+                  <TableHead className="w-[12%] text-center font-semibold">Effort</TableHead>
+                  <TableHead className="w-[24%] text-center font-semibold">Priority</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {impactTasks.map((task) => {
+                  const score = calculateScore(task);
+                  return (
+                    <TableRow key={task.id}>
+                      <TableCell className="p-2">
+                        <Input
+                          placeholder="Describe task..."
+                          value={task.task}
+                          onChange={(e) => updateImpactTask(task.id, 'task', e.target.value)}
+                          className="text-sm"
+                        />
+                      </TableCell>
+                      <TableCell className="p-2">
+                        <Input
+                          type="number"
+                          min={1}
+                          max={5}
+                          value={task.value}
+                          onChange={(e) => updateImpactTask(task.id, 'value', Math.min(5, Math.max(1, parseInt(e.target.value) || 1)))}
+                          className="text-sm text-center w-14 mx-auto"
+                        />
+                      </TableCell>
+                      <TableCell className="p-2">
+                        <Input
+                          type="number"
+                          min={1}
+                          max={5}
+                          value={task.urgency}
+                          onChange={(e) => updateImpactTask(task.id, 'urgency', Math.min(5, Math.max(1, parseInt(e.target.value) || 1)))}
+                          className="text-sm text-center w-14 mx-auto"
+                        />
+                      </TableCell>
+                      <TableCell className="p-2">
+                        <Input
+                          type="number"
+                          min={1}
+                          max={5}
+                          value={task.effort}
+                          onChange={(e) => updateImpactTask(task.id, 'effort', Math.min(5, Math.max(1, parseInt(e.target.value) || 1)))}
+                          className="text-sm text-center w-14 mx-auto"
+                        />
+                      </TableCell>
+                      <TableCell className="p-2 text-center">
+                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(score)}`}>
+                          {score} · {getPriorityLabel(score)}
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Decision criteria: High Value + High Urgency + Low Effort = Do First
+          </p>
         </div>
 
         {/* Improvement Experiments Section */}
