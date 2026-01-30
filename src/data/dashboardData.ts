@@ -84,19 +84,29 @@ export const dashboardData: DashboardColumn[] = [
     color: 'amber',
     sections: [
       {
-        title: 'Customer & Stakeholder',
+        title: '🤝 Customer & Stakeholder Value',
         kpis: [
-          { id: 'satisfaction', name: 'Stakeholder satisfaction', target: '≥ 4.0', actual: 3.8, trend: 'up', status: 'warning' },
-          { id: 'sla', name: 'SLA/SLE compliance', target: '≥ 95%', actual: '92%', trend: 'up', status: 'warning' },
-          { id: 'escalation', name: 'Escalation count', target: '↓', actual: '3', trend: 'down', status: 'good' },
+          { id: 'satisfaction', name: 'Stakeholder satisfaction (CSAT/NPS)', target: '≥ 4.0', actual: 3.8, trend: 'up', status: 'warning' },
+          { id: 'sla', name: 'SLA/SLE achievement', target: '≥ 95%', actual: '92%', trend: 'up', status: 'warning' },
+          { id: 'complaint-time', name: 'Complaint resolution time', target: '≤ 24h', actual: '18h', trend: 'down', status: 'good' },
+          { id: 'repeat-demand', name: 'Repeat demand', target: '≥ 40%', actual: '45%', trend: 'up', status: 'good' },
         ],
       },
       {
-        title: 'Financial & Strategic',
+        title: '💰 Business Impact',
         kpis: [
           { id: 'cost', name: 'Cost per project', target: '↓', actual: '$24K', trend: 'down', status: 'good' },
           { id: 'budget', name: 'Budget adherence', target: '≥ 90%', actual: '94%', trend: 'stable', status: 'good' },
           { id: 'value-realized', name: 'Value realized vs planned', target: '≥ 85%', actual: '81%', trend: 'up', status: 'warning' },
+          { id: 'change-order', name: 'Change order frequency', target: '≤ 2/proj', actual: '2.5', trend: 'down', status: 'warning' },
+        ],
+      },
+      {
+        title: '🚀 Strategic Contribution',
+        kpis: [
+          { id: 'priority-success', name: 'High-priority initiative success rate', target: '≥ 90%', actual: '88%', trend: 'up', status: 'warning' },
+          { id: 'time-to-market', name: 'Time-to-market improvements', target: '↑', actual: '+12%', trend: 'up', status: 'good' },
+          { id: 'bottlenecks', name: 'Bottlenecks removed', target: '≥ 3/mo', actual: '4', trend: 'up', status: 'good' },
         ],
       },
     ],
