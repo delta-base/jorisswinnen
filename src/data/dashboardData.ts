@@ -47,19 +47,30 @@ export const dashboardData: DashboardColumn[] = [
     color: 'blue',
     sections: [
       {
-        title: 'Skills & Coverage',
+        title: '👥 Skill & Competence Growth',
         kpis: [
-          { id: 'proficiency', name: '% team at target proficiency', target: '75%', actual: '68%', trend: 'up', status: 'warning' },
-          { id: 'skill-growth', name: 'Skill matrix growth rate', target: '↑', actual: '+4%', trend: 'up', status: 'good' },
-          { id: 'cross-skill', name: 'Cross-skill coverage', target: '3 roles', actual: '2.4', trend: 'up', status: 'warning' },
+          { id: 'proficiency', name: '% of team at target proficiency', target: '≥ 75%', actual: '68%', trend: 'up', status: 'warning' },
+          { id: 'skill-matrix', name: 'Skill matrix progression', target: '↑', actual: '+4%', trend: 'up', status: 'good' },
+          { id: 'cross-skill', name: 'Cross-skill coverage', target: '≥ 3 roles', actual: '2.4', trend: 'up', status: 'warning' },
+          { id: 'certification', name: 'Certification/learning completion', target: '≥ 90%', actual: '85%', trend: 'up', status: 'warning' },
         ],
       },
       {
-        title: 'Team Health & Learning',
+        title: '💬 Team Health',
         kpis: [
-          { id: 'engagement', name: 'Engagement/safety score', target: '≥ 4.0', actual: 4.2, trend: 'stable', status: 'good' },
-          { id: 'improvement', name: 'Improvement actions closed', target: '≥ 5/mo', actual: '7', trend: 'up', status: 'good' },
-          { id: 'attrition', name: 'Attrition', target: '≤ 10%', actual: '8%', trend: 'down', status: 'good' },
+          { id: 'engagement', name: 'Engagement score', target: '≥ 4.0', actual: 4.2, trend: 'stable', status: 'good' },
+          { id: 'attrition', name: 'Attrition rate', target: '≤ 10%', actual: '8%', trend: 'down', status: 'good' },
+          { id: 'psych-safety', name: 'Psychological safety index', target: '≥ 4.0', actual: 3.9, trend: 'up', status: 'warning' },
+          { id: 'burnout', name: 'Absence/burnout indicators', target: '≤ 5%', actual: '4%', trend: 'stable', status: 'good' },
+        ],
+      },
+      {
+        title: '🔁 Continuous Improvement',
+        kpis: [
+          { id: 'improvement-init', name: 'Improvement initiatives implemented', target: '≥ 5/mo', actual: '7', trend: 'up', status: 'good' },
+          { id: 'flow-trend', name: 'Flow metrics trend improvement', target: '↑', actual: '+6%', trend: 'up', status: 'good' },
+          { id: 'retro-actions', name: 'Retros action completion', target: '≥ 80%', actual: '72%', trend: 'up', status: 'warning' },
+          { id: 'standard-work', name: 'Standard work adoption', target: '≥ 85%', actual: '78%', trend: 'up', status: 'warning' },
         ],
       },
     ],
