@@ -9,19 +9,31 @@ export const dashboardData: DashboardColumn[] = [
     color: 'green',
     sections: [
       {
-        title: 'Speed & Predictability',
+        title: '⏱ Speed & Predictability',
         kpis: [
           { id: 'lead-time', name: 'Lead Time (order → delivery)', target: '↓', actual: '12 days', trend: 'down', status: 'good' },
           { id: 'on-time', name: 'On-time delivery %', target: '≥ 85%', actual: '78%', trend: 'up', status: 'warning' },
           { id: 'forecast', name: 'Forecast accuracy', target: '≥ 80%', actual: '82%', trend: 'stable', status: 'good' },
+          { id: 'cycle-time', name: 'Cycle Time per project phase', target: '↓', actual: '5.2 days', trend: 'down', status: 'good' },
+          { id: 'wip-total', name: 'Work in Progress (WIP)', target: '≤ 25', actual: 28, trend: 'up', status: 'warning' },
         ],
       },
       {
-        title: 'Stability & Load',
+        title: '🚦 Stability & Quality of Flow',
         kpis: [
           { id: 'wip', name: 'WIP per coordinator', target: '≤ 8', actual: 11, trend: 'down', status: 'critical' },
           { id: 'carryover', name: 'Carryover rate', target: '≤ 15%', actual: '22%', trend: 'up', status: 'warning' },
           { id: 'blocked', name: 'Blocked work time', target: '↓', actual: '8 hrs', trend: 'down', status: 'good' },
+          { id: 'rework', name: 'Rework percentage', target: '≤ 10%', actual: '14%', trend: 'down', status: 'warning' },
+          { id: 'escalation-freq', name: 'Escalation frequency', target: '≤ 3/wk', actual: '5/wk', trend: 'down', status: 'warning' },
+        ],
+      },
+      {
+        title: '📈 Throughput',
+        kpis: [
+          { id: 'projects-completed', name: 'Projects completed per period', target: '≥ 8', actual: 7, trend: 'up', status: 'warning' },
+          { id: 'demand-capacity', name: 'Demand vs capacity ratio', target: '≤ 1.0', actual: '1.15', trend: 'down', status: 'warning' },
+          { id: 'utilization', name: 'Utilization balance', target: '75-85%', actual: '82%', trend: 'stable', status: 'good' },
         ],
       },
     ],
