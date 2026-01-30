@@ -90,10 +90,10 @@ export const BottleneckImprovement = ({ pillar }: BottleneckImprovementProps) =>
   const constraintGroups = getConstraintsToRender();
 
   return (
-    <Card className="border-destructive/30 bg-destructive/5">
+    <Card className="border-teal-500/30 bg-teal-500/5">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-lg font-semibold text-destructive">
-          🔴 BOTTLENECK & IMPROVEMENT ZONE
+        <CardTitle className="flex items-center gap-2 text-lg font-semibold text-teal-600">
+          🔷 BOTTLENECK & IMPROVEMENT ZONE
           <span className="text-xs font-normal text-muted-foreground ml-2">
             (Obeya magic)
           </span>
