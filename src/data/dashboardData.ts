@@ -95,18 +95,18 @@ export const dashboardData: DashboardColumn[] = [
       {
         title: '💰 Business Impact',
         kpis: [
-          { id: 'cost', name: 'Cost per project', target: '↓', actual: '$24K', trend: 'down', status: 'good' },
-          { id: 'budget', name: 'Budget adherence', target: '≥ 90%', actual: '94%', trend: 'stable', status: 'good' },
-          { id: 'value-realized', name: 'Value realized vs planned', target: '≥ 85%', actual: '81%', trend: 'up', status: 'warning' },
-          { id: 'change-order', name: 'Change order frequency', target: '≤ 2/proj', actual: '2.5', trend: 'down', status: 'warning' },
+          { id: 'cost', name: 'Cost per project', target: '↓', actual: '$24K', trend: 'down', status: 'good', description: 'Efficiency' },
+          { id: 'budget', name: 'Budget adherence', target: '≥ 90%', actual: '94%', trend: 'stable', status: 'good', description: 'Financial discipline' },
+          { id: 'value-realized', name: 'Value realized vs planned', target: '≥ 85%', actual: '81%', trend: 'up', status: 'warning', description: 'ROI' },
+          { id: 'change-order', name: 'Change order frequency', target: '≤ 2/proj', actual: '2.5', trend: 'down', status: 'warning', description: 'Requirement quality' },
         ],
       },
       {
         title: '🚀 Strategic Contribution',
         kpis: [
-          { id: 'priority-success', name: 'High-priority initiative success rate', target: '≥ 90%', actual: '88%', trend: 'up', status: 'warning' },
-          { id: 'time-to-market', name: 'Time-to-market improvements', target: '↑', actual: '+12%', trend: 'up', status: 'good' },
-          { id: 'bottlenecks', name: 'Bottlenecks removed', target: '≥ 3/mo', actual: '4', trend: 'up', status: 'good' },
+          { id: 'priority-success', name: 'High-priority initiative success rate', target: '≥ 90%', actual: '88%', trend: 'up', status: 'warning', description: 'Strategy execution' },
+          { id: 'time-to-market', name: 'Time-to-market improvements', target: '↑', actual: '+12%', trend: 'up', status: 'good', description: 'Competitive advantage' },
+          { id: 'bottlenecks', name: 'Bottlenecks removed', target: '≥ 3/mo', actual: '4', trend: 'up', status: 'good', description: 'System leadership' },
         ],
       },
     ],
