@@ -86,10 +86,10 @@ export const dashboardData: DashboardColumn[] = [
       {
         title: '🤝 Customer & Stakeholder Value',
         kpis: [
-          { id: 'satisfaction', name: 'Stakeholder satisfaction (CSAT/NPS)', target: '≥ 4.0', actual: 3.8, trend: 'up', status: 'warning' },
-          { id: 'sla', name: 'SLA/SLE achievement', target: '≥ 95%', actual: '92%', trend: 'up', status: 'warning' },
-          { id: 'complaint-time', name: 'Complaint resolution time', target: '≤ 24h', actual: '18h', trend: 'down', status: 'good' },
-          { id: 'repeat-demand', name: 'Repeat demand', target: '≥ 40%', actual: '45%', trend: 'up', status: 'good' },
+          { id: 'satisfaction', name: 'Stakeholder satisfaction (CSAT/NPS)', target: '≥ 4.0', actual: 3.8, trend: 'up', status: 'warning', description: 'Trust & service quality' },
+          { id: 'sla', name: 'SLA/SLE achievement', target: '≥ 95%', actual: '92%', trend: 'up', status: 'warning', description: 'Contract reliability' },
+          { id: 'complaint-time', name: 'Complaint resolution time', target: '≤ 24h', actual: '18h', trend: 'down', status: 'good', description: 'Responsiveness' },
+          { id: 'repeat-demand', name: 'Repeat demand', target: '≥ 40%', actual: '45%', trend: 'up', status: 'good', description: 'Perceived value' },
         ],
       },
       {
