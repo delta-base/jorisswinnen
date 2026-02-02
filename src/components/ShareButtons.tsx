@@ -1,4 +1,4 @@
-import { Copy, MessageCircle, Twitter, Linkedin } from 'lucide-react';
+import { Copy, Linkedin, Github, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
@@ -21,24 +21,26 @@ export const ShareButtons = ({ content, title = 'KPI Dashboard Insight', classNa
     }
   };
 
-  const shareToWhatsApp = () => {
-    const url = `https://wa.me/?text=${encodeURIComponent(formattedContent)}`;
-    window.open(url, '_blank');
-  };
-
-  const shareToTwitter = () => {
-    // Twitter has a 280 char limit, truncate if needed
-    const tweetContent = content.length > 200 
-      ? `${content.substring(0, 197)}...` 
-      : content;
-    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${title}\n\n${tweetContent}`)}`;
-    window.open(url, '_blank');
-  };
-
   const shareToLinkedIn = () => {
-    // LinkedIn sharing via text isn't directly supported, use a summary approach
     const url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}&summary=${encodeURIComponent(formattedContent)}`;
     window.open(url, '_blank');
+  };
+
+  const shareToMastodon = () => {
+    // Mastodon uses a share intent URL that prompts user for their instance
+    const mastodonUrl = `https://mastodonshare.com/?text=${encodeURIComponent(formattedContent)}`;
+    window.open(mastodonUrl, '_blank');
+  };
+
+  const shareToGitHub = async () => {
+    // Copy content first for better UX, then open Gist page
+    try {
+      await navigator.clipboard.writeText(formattedContent);
+      toast.success('Content copied! Paste it in GitHub Gist');
+      window.open('https://gist.github.com/', '_blank');
+    } catch (err) {
+      window.open('https://gist.github.com/', '_blank');
+    }
   };
 
   return (
@@ -64,40 +66,40 @@ export const ShareButtons = ({ content, title = 'KPI Dashboard Insight', classNa
               variant="ghost"
               size="icon"
               className="h-7 w-7"
-              onClick={shareToWhatsApp}
-            >
-              <MessageCircle className="h-3.5 w-3.5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Share to WhatsApp</TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={shareToTwitter}
-            >
-              <Twitter className="h-3.5 w-3.5" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Share to X/Twitter</TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
               onClick={shareToLinkedIn}
             >
               <Linkedin className="h-3.5 w-3.5" />
             </Button>
           </TooltipTrigger>
           <TooltipContent>Share to LinkedIn</TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={shareToMastodon}
+            >
+              <Share2 className="h-3.5 w-3.5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Share to Mastodon</TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              onClick={shareToGitHub}
+            >
+              <Github className="h-3.5 w-3.5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Create GitHub Gist</TooltipContent>
         </Tooltip>
       </div>
     </TooltipProvider>
