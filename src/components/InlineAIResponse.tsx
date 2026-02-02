@@ -2,11 +2,13 @@ import ReactMarkdown from 'react-markdown';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Sparkles } from 'lucide-react';
+import { ShareButtons } from '@/components/ShareButtons';
 
 interface InlineAIResponseProps {
   content: string;
   isLoading: boolean;
   color: 'green' | 'blue' | 'amber';
+  questionContext?: string;
 }
 
 const colorConfig = {
@@ -30,8 +32,21 @@ const colorConfig = {
   },
 };
 
-export const InlineAIResponse = ({ content, isLoading, color }: InlineAIResponseProps) => {
+export const InlineAIResponse = ({ content, isLoading, color, questionContext }: InlineAIResponseProps) => {
   const config = colorConfig[color];
+
+  const pillarLabels = {
+    green: 'FLOW',
+    blue: 'MATURITY',
+    amber: 'VALUE',
+  };
+
+  const getShareContent = () => {
+    const pillar = pillarLabels[color];
+    return questionContext 
+      ? `${pillar} Insight\n\nQ: ${questionContext}\n\nA: ${content}`
+      : `${pillar} Insight\n\n${content}`;
+  };
 
   if (isLoading && !content) {
     return (
@@ -71,6 +86,12 @@ export const InlineAIResponse = ({ content, isLoading, color }: InlineAIResponse
               {content}
             </ReactMarkdown>
           </div>
+          {/* Share buttons */}
+          <ShareButtons 
+            content={getShareContent()} 
+            title={`${pillarLabels[color]} Health Insight`}
+            className="mt-3 pt-3 border-t border-border/50"
+          />
         </div>
       </div>
     </div>
