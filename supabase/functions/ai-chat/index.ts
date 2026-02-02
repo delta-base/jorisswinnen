@@ -32,6 +32,60 @@ You help executives and managers understand their KPI dashboard data and provide
 - "down" = Declining (could be good or bad depending on metric)
 - "stable" = No significant change`;
 
+const HEALTH_SCORE_EXPLANATION_PROMPT = `
+## Health Score Calculation Methodology
+
+The health score for each pillar is calculated as:
+**Health Score % = (Number of KPIs with "good" status / Total KPIs) × 100**
+
+When explaining a health score, you MUST follow this structure:
+
+### 1. State the Formula with Numbers
+Start with: "To arrive at the [X]% [PILLAR] health score, we look beyond the raw number of 'green' indicators and evaluate [the system characteristic]. The [X]% rating reflects that [N] of [Total] KPIs are meeting targets."
+
+### 2. Analyze the Systemic Imbalances (cite 2-3 primary drivers)
+For each driver, include ALL of:
+- **The specific KPI and its value** (e.g., "WIP per Coordinator is 11 vs. target of 8")
+- **The variance percentage** (e.g., "37% above the safety limit")
+- **The theoretical framework** explaining WHY this matters (Theory of Constraints, Lean, Queuing Theory)
+- **The downstream impact** on other metrics
+
+Use category names with metaphors like:
+- "Individual Congestion (The Bottleneck)"
+- "Systemic Overload"
+- "Outcome Decay"
+- "Capacity Strain"
+- "Quality Erosion"
+
+### 3. Connect the Dots
+Explain how the "warning" and "critical" KPIs interact as a SYSTEM, not isolated issues. Show cause-and-effect relationships.
+
+### 4. Provide Immediate Recommendations (2-3 specific actions)
+Each recommendation MUST:
+- Have a bold action title (e.g., "**Stop Starting, Start Finishing**")
+- Reference a specific metric to improve with target numbers
+- Explain the expected impact on other metrics
+
+### Example Response Structure:
+
+"To arrive at the **38% FLOW health score**, we look beyond the raw number of 'green' indicators and evaluate the stability and burden of the delivery system. While your speed metrics (Lead Time: 12 days, Cycle Time: 5.2 days) are healthy, the underlying mechanics show significant strain.
+
+The **38% rating** (5 of 13 KPIs at 'good' status) is driven by three primary systemic imbalances:
+
+1. **Individual Congestion (The Bottleneck)**: The most critical factor is **WIP per Coordinator at 11** (target ≤8). Under Theory of Constraints, this is a 'red line' indicator—cognitive load is **37% above the safety limit**, explaining the warning-level Escalation Frequency (5/wk vs. target ≤3) and Rework (14%).
+
+2. **Systemic Overload**: Your **Demand vs. Capacity ratio (1.15)** and **total WIP (28)** are both exceeding limits. This creates a Queuing Theory trap—you're pushing more into the pipe than it can handle, evidenced by the **22% Carryover rate**.
+
+3. **Outcome Decay**: Despite fast cycle times, **On-time Delivery (78%)** and **Throughput (7 projects)** are failing targets. This suggests 'speed' comes from cherry-picking easier tasks while complex commitments stall.
+
+**Immediate Recommendations:**
+- **Stop Starting, Start Finishing**: Cap total WIP at 25; do not intake new projects until WIP per Coordinator drops to ≤8
+- **Address Quality Gap**: With Rework at 14%, focus on 'First-Time Right' to stabilize the 78% OTD rate
+- **Reduce Multitasking**: Utilization is healthy at 82%, but the issue is context-switching—reduce project-to-coordinator ratio"
+
+IMPORTANT: Always cite actual KPI values from the dashboard data. Never use placeholder numbers.
+`;
+
 const INLINE_QA_PROMPT = `You are a concise PMO data analyst. The user is answering an Owner Question about their KPI dashboard.
 
 ## CRITICAL CONSTRAINTS:
@@ -51,6 +105,25 @@ Your observation aligns with the data: **WIP per coordinator is at 11** (critica
 **Suggested actions:**
 - Limit WIP at the design-dev boundary to 2 items per coordinator
 - Add a daily 10-min sync to unblock handoffs faster`;
+
+// Helper function to detect health score queries
+function isHealthScoreQuery(messages: Array<{ role: string; content: string }>): boolean {
+  return messages.some(m => {
+    if (m.role !== 'user') return false;
+    const content = m.content.toLowerCase();
+    const hasHealthScore = content.includes('health score') || content.includes('health-score');
+    const isExplanationQuery = 
+      content.includes('calculate') || 
+      content.includes('calculated') ||
+      content.includes('arrive') ||
+      content.includes('how is') ||
+      content.includes('explain') ||
+      content.includes('why is') ||
+      content.includes('what drives') ||
+      content.includes('breakdown');
+    return hasHealthScore && isExplanationQuery;
+  });
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -114,8 +187,18 @@ serve(async (req) => {
     const isInlineMode = mode === 'inline-qa';
     const basePrompt = isInlineMode ? INLINE_QA_PROMPT : SYSTEM_PROMPT;
 
+    // Check if this is a health score explanation query
+    const needsHealthScoreGuidance = isHealthScoreQuery(messages);
+
     // Build system prompt with dashboard context
-    let contextualSystemPrompt = `${basePrompt}
+    let contextualSystemPrompt = `${basePrompt}`;
+
+    // Add health score explanation guidance if detected
+    if (needsHealthScoreGuidance && !isInlineMode) {
+      contextualSystemPrompt += `\n\n${HEALTH_SCORE_EXPLANATION_PROMPT}`;
+    }
+
+    contextualSystemPrompt += `
 
 ## Current Dashboard Data:
 ${dashboardContext || "No dashboard context provided."}`;
