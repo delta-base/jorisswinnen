@@ -1,163 +1,138 @@
 
-# Add Target Condition and Task Impact Matrix to Bottleneck Zone
+# Add Health Score Explanation Prompt and Share Buttons to AI Assistants
 
 ## Overview
-Enhance the BOTTLENECK & IMPROVEMENT ZONE component with two new sections:
-1. **Target Condition** - An input field between Current Constraints and Improvement Experiments
-2. **Task Impact Matrix** - A prioritization tool scoring tasks on Value, Urgency, and Effort
+Enhance the three AI Assistants (Flow, Maturity, Value) with:
+1. A first suggested prompt explaining how the health score is calculated
+2. Share buttons to copy or share conversation threads to WhatsApp/social media
 
 ## Current Structure
-```text
-Current Constraints (existing)
-         |
-         v
-Improvement Experiments (existing)
-```
-
-## New Structure
-```text
-Current Constraints (existing)
-         |
-         v
-Target Condition (NEW)
-         |
-         v
-Task Impact Matrix (NEW)
-         |
-         v
-Improvement Experiments (existing)
-```
+The app has two AI interaction points:
+- **AIChatDrawer**: Main chat drawer opened via FAB button (audience-based questions)
+- **Owner QA in DashboardColumnCard**: Inline AI Q&A within each pillar card
 
 ---
 
 ## Changes Required
 
-### File: `src/components/BottleneckImprovement.tsx`
+### 1. Add Health Score Explanation Prompt
 
-#### 1. Add Target Condition State
-Add state variable to track the target condition input:
+#### File: `src/data/audienceQuestions.ts`
+
+Add a pillar-specific health score question as the FIRST question in each question set:
+
 ```typescript
-const [targetCondition, setTargetCondition] = useState<string>('');
+// New export for pillar-specific health prompts
+export const healthScoreQuestions: Record<'flow' | 'maturity' | 'value', string> = {
+  flow: 'How is the FLOW health score calculated? Explain which KPIs contribute and why.',
+  maturity: 'How is the MATURITY health score calculated? Explain which KPIs contribute and why.',
+  value: 'How is the VALUE health score calculated? Explain which KPIs contribute and why.',
+};
 ```
 
-#### 2. Add Task Impact Matrix State
-Add interface and state for impact matrix tasks:
+#### File: `src/components/AIChatDrawer.tsx`
+
+- Import the new `healthScoreQuestions`
+- Add a highlighted "first prompt" button above the audience questions
+- Style it with the pillar's accent color to make it stand out
+
+#### File: `src/components/DashboardColumnCard.tsx`
+
+- Add a quick-action button "Explain my health score" in the Owner QA section
+- Clicking it sends the health score explanation question to the AI
+
+---
+
+### 2. Add Share Buttons
+
+#### New Component: `src/components/ShareButtons.tsx`
+
+Create a reusable component with share options:
+
 ```typescript
-interface ImpactTask {
-  id: string;
-  task: string;
-  value: number;    // 1-5 scale
-  urgency: number;  // 1-5 scale
-  effort: number;   // 1-5 scale
-  score: number;    // calculated: (value + urgency) - effort
+interface ShareButtonsProps {
+  content: string;
+  title?: string;
 }
+
+// Share options:
+// - Copy to clipboard (with toast confirmation)
+// - WhatsApp (using wa.me link)
+// - Twitter/X (using intent URL)
+// - LinkedIn (using share URL)
 ```
 
-Initial state with 3 empty rows for task entry.
+**Icons needed (from lucide-react):**
+- `Copy` - Copy to clipboard
+- `Share2` - WhatsApp/social share
+- Or specific brand-like icons
 
-#### 3. Add Target Condition Section (after Current Constraints, before Kaizen)
-Insert between line 141 and 143:
-```jsx
-{/* Target Condition Section */}
-<div className="space-y-4">
-  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-    🎯 Target Condition
-  </h3>
-  <Textarea
-    placeholder="What does 'better' look like? Describe the desired future state..."
-    value={targetCondition}
-    onChange={(e) => setTargetCondition(e.target.value)}
-    className="min-h-[80px] bg-background"
-  />
-</div>
-```
+**Share URL formats:**
+- WhatsApp: `https://wa.me/?text=${encodeURIComponent(content)}`
+- Twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(content)}`
+- LinkedIn: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`
 
-#### 4. Add Task Impact Matrix Section (after Target Condition)
-Create a scoring table with:
-- **Columns**: Task | Value (1-5) | Urgency (1-5) | Effort (1-5) | Priority Score
-- **Scoring Logic**: Priority Score = (Value + Urgency) - Effort
-- **Visual Indicators**: Color-coded scores (green for high priority, yellow for medium, red for low)
+#### File: `src/components/AIChatDrawer.tsx`
 
-```jsx
-{/* Task Impact Matrix Section */}
-<div className="space-y-4">
-  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-    📊 Task Impact Matrix
-    <span className="text-xs font-normal text-muted-foreground">
-      Score = (Value + Urgency) - Effort
-    </span>
-  </h3>
-  <div className="rounded-md border bg-background overflow-hidden">
-    <Table>
-      <TableHeader>
-        <TableRow className="bg-muted/50">
-          <TableHead className="w-[40%]">Task</TableHead>
-          <TableHead className="w-[15%] text-center">Value (1-5)</TableHead>
-          <TableHead className="w-[15%] text-center">Urgency (1-5)</TableHead>
-          <TableHead className="w-[15%] text-center">Effort (1-5)</TableHead>
-          <TableHead className="w-[15%] text-center">Priority</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {/* Task rows with slider/input for each score */}
-      </TableBody>
-    </Table>
-  </div>
-  <p className="text-xs text-muted-foreground">
-    Decision criteria: High Value + High Urgency + Low Effort = Do First
-  </p>
-</div>
-```
+- Add `ShareButtons` component after each assistant message
+- Format content for sharing: include question + answer
 
-#### 5. Scoring Input Implementation
-Use number inputs (1-5) with visual feedback:
-- Each score input accepts values 1-5
-- Priority score auto-calculates: `(value + urgency) - effort`
-- Priority badge color:
-  - **Green** (score >= 5): Do First
-  - **Yellow** (score 2-4): Plan
-  - **Red** (score < 2): Deprioritize
+#### File: `src/components/InlineAIResponse.tsx`
+
+- Add `ShareButtons` at the bottom of the AI response
+- Pass the full response content for sharing
 
 ---
 
 ## Visual Design
 
-### Target Condition
-- Header with 🎯 emoji
-- Large textarea for describing desired future state
-- Teal accent consistent with card theme
+### Health Score Prompt Button
+```text
++--------------------------------------------------+
+| [Sparkle Icon] How is my [PILLAR] health score   |
+|              calculated?                          |
++--------------------------------------------------+
+```
+- Styled with pillar accent color (green/blue/amber)
+- Appears as first suggested question
+- Prominent placement above audience selector
 
-### Task Impact Matrix
-| Task | Value | Urgency | Effort | Priority |
-|------|-------|---------|--------|----------|
-| Input | 1-5 selector | 1-5 selector | 1-5 selector | Auto-calc badge |
-
-### Priority Badge Colors
-- **Green badge**: Score 5+ (high priority)
-- **Yellow badge**: Score 2-4 (medium)
-- **Red badge**: Score < 2 (low priority)
+### Share Buttons Layout
+```text
+[Copy] [WhatsApp] [Twitter] [LinkedIn]
+```
+- Small icon buttons in a row
+- Appears below each AI response
+- Tooltip on hover explaining each action
 
 ---
 
 ## Technical Details
 
-### New Imports Required
-- Slider component (already available in `@/components/ui/slider`)
-
-### State Management
-- `targetCondition: string` - Single text field
-- `impactTasks: ImpactTask[]` - Array of task objects with scores
-
-### Helper Function
+### Clipboard API
 ```typescript
-const getPriorityColor = (score: number) => {
-  if (score >= 5) return 'bg-green-500/20 text-green-700';
-  if (score >= 2) return 'bg-yellow-500/20 text-yellow-700';
-  return 'bg-red-500/20 text-red-700';
+const copyToClipboard = async (text: string) => {
+  await navigator.clipboard.writeText(text);
+  toast.success('Copied to clipboard');
 };
 ```
 
----
+### Share Content Format
+```text
+[Pillar] Health Score Insight
 
-## Files to Modify
-- `src/components/BottleneckImprovement.tsx` - Add both new sections
+Q: [User's question]
+A: [AI's response]
+
+--
+Shared from KPI Dashboard
+```
+
+### Files to Create
+- `src/components/ShareButtons.tsx` - New reusable share component
+
+### Files to Modify
+- `src/data/audienceQuestions.ts` - Add health score questions
+- `src/components/AIChatDrawer.tsx` - Add first prompt + share buttons
+- `src/components/InlineAIResponse.tsx` - Add share buttons
+- `src/components/DashboardColumnCard.tsx` - Add "Explain score" quick action
