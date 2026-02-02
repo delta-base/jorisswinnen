@@ -1,9 +1,17 @@
 export type AudienceType = 'executive' | 'delivery';
+export type PillarType = 'flow' | 'maturity' | 'value';
 
 export interface QuestionSet {
   title: string;
   questions: string[];
 }
+
+// Pillar-specific health score explanation prompts
+export const healthScoreQuestions: Record<PillarType, string> = {
+  flow: 'How is the FLOW health score calculated? Explain which KPIs contribute and why.',
+  maturity: 'How is the MATURITY health score calculated? Explain which KPIs contribute and why.',
+  value: 'How is the VALUE health score calculated? Explain which KPIs contribute and why.',
+};
 
 export const audienceQuestions: Record<AudienceType, QuestionSet[]> = {
   executive: [

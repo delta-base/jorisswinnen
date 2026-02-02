@@ -1,13 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Send, X, Loader2, Trash2, Sparkles, Briefcase, Users } from 'lucide-react';
+import { Send, X, Loader2, Trash2, Sparkles, Briefcase, Users, HelpCircle } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAIChat, Message } from '@/hooks/useAIChat';
-import { audienceQuestions, audienceLabels, AudienceType } from '@/data/audienceQuestions';
+import { audienceQuestions, audienceLabels, AudienceType, healthScoreQuestions } from '@/data/audienceQuestions';
+import { ShareButtons } from '@/components/ShareButtons';
 import { cn } from '@/lib/utils';
 
 interface AIChatDrawerProps {
@@ -58,9 +59,21 @@ export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawer
   };
 
   const pillarColors = {
-    flow: 'text-green-600',
-    maturity: 'text-blue-600',
-    value: 'text-amber-600',
+    flow: 'text-status-green',
+    maturity: 'text-primary',
+    value: 'text-status-amber',
+  };
+
+  const pillarBgColors = {
+    flow: 'bg-status-green/10 border-status-green/30 hover:bg-status-green/20',
+    maturity: 'bg-primary/10 border-primary/30 hover:bg-primary/20',
+    value: 'bg-status-amber/10 border-status-amber/30 hover:bg-status-amber/20',
+  };
+
+  const pillarLabels = {
+    flow: 'FLOW',
+    maturity: 'MATURITY',
+    value: 'VALUE',
   };
 
   return (
@@ -103,6 +116,22 @@ export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawer
                 <p className="text-sm text-muted-foreground">
                   Ask me anything about your KPIs, trends, or how to improve performance.
                 </p>
+
+                {/* Health Score Explanation - Primary Prompt */}
+                <button
+                  onClick={() => handleSuggestionClick(healthScoreQuestions[currentPillar])}
+                  disabled={isLoading}
+                  className={cn(
+                    'w-full text-left text-sm px-4 py-3 rounded-lg border-2 transition-all disabled:opacity-50',
+                    'flex items-center gap-3',
+                    pillarBgColors[currentPillar]
+                  )}
+                >
+                  <HelpCircle className={cn('h-5 w-5 shrink-0', pillarColors[currentPillar])} />
+                  <span className="font-medium">
+                    How is my {pillarLabels[currentPillar]} health score calculated?
+                  </span>
+                </button>
                 
                 <Select value={audience} onValueChange={(value: AudienceType) => setAudience(value)}>
                   <SelectTrigger className="w-full bg-background">
@@ -156,7 +185,11 @@ export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawer
             )}
 
             {messages.map((message, index) => (
-              <MessageBubble key={index} message={message} />
+              <MessageBubble 
+                key={index} 
+                message={message} 
+                previousMessage={index > 0 ? messages[index - 1] : undefined}
+              />
             ))}
 
             {isLoading && messages[messages.length - 1]?.role !== 'assistant' && (
@@ -200,11 +233,25 @@ export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawer
   );
 };
 
-function MessageBubble({ message }: { message: Message }) {
+interface MessageBubbleProps {
+  message: Message;
+  previousMessage?: Message;
+}
+
+function MessageBubble({ message, previousMessage }: MessageBubbleProps) {
   const isUser = message.role === 'user';
 
+  // Format content for sharing (include question if this is an assistant message)
+  const getShareContent = () => {
+    if (isUser) return message.content;
+    const question = previousMessage?.role === 'user' ? previousMessage.content : '';
+    return question 
+      ? `Q: ${question}\n\nA: ${message.content}`
+      : message.content;
+  };
+
   return (
-    <div className={cn('flex', isUser ? 'justify-end' : 'justify-start')}>
+    <div className={cn('flex flex-col', isUser ? 'items-end' : 'items-start')}>
       <div
         className={cn(
           'max-w-[85%] rounded-lg px-4 py-2',
@@ -230,6 +277,14 @@ function MessageBubble({ message }: { message: Message }) {
           </ReactMarkdown>
         )}
       </div>
+      {/* Share buttons for assistant messages */}
+      {!isUser && (
+        <ShareButtons 
+          content={getShareContent()} 
+          title="KPI Dashboard Insight"
+          className="mt-1 opacity-60 hover:opacity-100 transition-opacity"
+        />
+      )}
     </div>
   );
 }

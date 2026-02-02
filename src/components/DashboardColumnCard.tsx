@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MessageCircle, Send, RotateCcw } from 'lucide-react';
+import { MessageCircle, Send, RotateCcw, HelpCircle } from 'lucide-react';
 import { KPISection, DashboardColumn } from '@/types/dashboard';
 import { KPIRow } from './KPIRow';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { InlineAIResponse } from './InlineAIResponse';
 import { useOwnerQA } from '@/hooks/useOwnerQA';
+import { healthScoreQuestions, PillarType } from '@/data/audienceQuestions';
 import { cn } from '@/lib/utils';
 
 interface DashboardColumnCardProps {
@@ -187,6 +188,7 @@ export const DashboardColumnCard = ({ column, allColumns, onAnswerSubmit, fullWi
                 content={displayContent}
                 isLoading={isLoading}
                 color={column.color}
+                questionContext={latestUserMessage?.content}
               />
               
               {/* Follow-up Input */}
@@ -250,19 +252,42 @@ export const DashboardColumnCard = ({ column, allColumns, onAnswerSubmit, fullWi
             </div>
           )}
           
-          {/* Initial CTA Button */}
+          {/* Initial CTA Buttons */}
           {!isExpanded && !hasConversation && (
-            <Button
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsExpanded(true);
-              }}
-              className={cn('w-full font-semibold py-5', config.button)}
-            >
-              <MessageCircle className="h-4 w-4 mr-2" />
-              Answer this question
-            </Button>
+            <div className="space-y-2">
+              {/* Explain Health Score Quick Action */}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const pillarMap: Record<string, PillarType> = {
+                    green: 'flow',
+                    blue: 'maturity', 
+                    amber: 'value'
+                  };
+                  const pillar = pillarMap[column.color];
+                  sendAnswer(healthScoreQuestions[pillar]);
+                }}
+                className={cn('w-full py-4 border-2', config.qaBorder)}
+              >
+                <HelpCircle className={cn('h-4 w-4 mr-2', config.accent)} />
+                Explain my health score
+              </Button>
+              
+              {/* Answer Question Button */}
+              <Button
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsExpanded(true);
+                }}
+                className={cn('w-full font-semibold py-5', config.button)}
+              >
+                <MessageCircle className="h-4 w-4 mr-2" />
+                Answer this question
+              </Button>
+            </div>
           )}
         </div>
       </div>
