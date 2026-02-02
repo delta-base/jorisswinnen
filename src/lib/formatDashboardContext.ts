@@ -10,6 +10,25 @@ export function formatDashboardContext(
     lines.push(`**Current View:** ${currentPillar.toUpperCase()} pillar\n`);
   }
 
+  // Add health score breakdown per pillar FIRST for easy reference
+  lines.push('## Health Score Summary\n');
+  columns.forEach((column) => {
+    const allKpis = column.sections.flatMap((s) => s.kpis);
+    const goodCount = allKpis.filter((k) => k.status === 'good').length;
+    const warningCount = allKpis.filter((k) => k.status === 'warning').length;
+    const criticalCount = allKpis.filter((k) => k.status === 'critical').length;
+    const healthScore = Math.round((goodCount / allKpis.length) * 100);
+    
+    lines.push(`### ${column.title} Health Score: ${healthScore}%`);
+    lines.push(`- Formula: ${goodCount} good / ${allKpis.length} total KPIs = ${healthScore}%`);
+    lines.push(`- ✅ Good: ${goodCount} KPIs meeting targets`);
+    lines.push(`- ⚠️ Warning: ${warningCount} KPIs approaching threshold`);
+    lines.push(`- 🔴 Critical: ${criticalCount} KPIs below target\n`);
+  });
+
+  lines.push('---\n');
+  lines.push('## Detailed KPI Data\n');
+
   columns.forEach((column) => {
     lines.push(`### ${column.emoji} ${column.title} - ${column.subtitle}`);
     lines.push(`Owner Question: "${column.ownerQuestion}"\n`);
