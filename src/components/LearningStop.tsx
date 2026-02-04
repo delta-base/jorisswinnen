@@ -67,20 +67,15 @@ export const LearningStop = ({ data, onChange }: LearningStopProps) => {
       <CardContent>
         <div className="flex flex-col lg:flex-row gap-8 items-center">
           {/* Triangle Visualization (SVG) */}
-          <div className="relative w-72 h-64 flex-shrink-0">
+          <div className="relative flex-1 min-h-[256px] flex items-center justify-center">
             <svg viewBox="0 0 200 190" className="w-full h-full">
               {/* Triangle outline */}
               <polygon
                 points="100,15 10,168 190,168"
                 fill="none"
                 stroke="hsl(var(--status-purple))"
-                strokeWidth="2"
+                strokeWidth="2.5"
               />
-              
-              {/* Edge lines for visual reference */}
-              <line x1="100" y1="15" x2="10" y2="168" stroke="hsl(var(--status-purple))" strokeWidth="1" strokeOpacity="0.3" />
-              <line x1="10" y1="168" x2="190" y2="168" stroke="hsl(var(--status-purple))" strokeWidth="1" strokeOpacity="0.3" />
-              <line x1="190" y1="168" x2="100" y2="15" stroke="hsl(var(--status-purple))" strokeWidth="1" strokeOpacity="0.3" />
 
               {/* Yellow sticky markers */}
               {/* Product Result sticky (left edge) */}
@@ -148,7 +143,7 @@ export const LearningStop = ({ data, onChange }: LearningStopProps) => {
           </div>
 
           {/* Sliders Column */}
-          <div className="flex-1 space-y-6 min-w-[220px] w-full">
+          <div className="flex-1 space-y-6 w-full">
             {/* Product Result Slider */}
             <div className="space-y-2">
               <label className="text-sm font-semibold flex justify-between">
