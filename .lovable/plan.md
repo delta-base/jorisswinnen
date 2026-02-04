@@ -1,219 +1,266 @@
 
-# Add PROJECT Pillar and Update Navigation Styling
+# Header & Project Page Enhancements with Learning Stop
 
 ## Overview
-Two main changes requested:
-1. **Navigation Styling**: Remove emoji bullet icons, apply custom font style =bold and font colors (FLOW=Green, MATURITY=Teal, VALUE=Gold)
-2. **New PROJECT Pillar**: Add a new first column/page based on the PowerPoint template showing project status overview with RAG indicators
+Four main changes requested:
+1. **Header Scores Styling**: Remove icons, use colored fonts only 
+
+2. **Project Score Color**: Display PROJECT score with Amber color; set System Health Score = 65%
+3. **Path to Green Layout**: Convert to independent floating div (same style as Executive Summary)
+4. **Learning Stop Component**: Add triangular slider visualization with 3 axes and draggable yellow stickies
 
 ---
 
-## Part 1: Navigation Menu Styling Changes
+## Part 1: Header Score Display Changes
 
 ### Current State
-- Navigation items show colored emoji bullets (🟢, 🔵, 🟠)
-- Text color changes only on active state
+- Shows emoji icons (`📋`, `🟢`, etc.) before each pillar title
+- Uses dynamic color based on score percentage (green/amber/red)
 
 ### Proposed Changes
-- **Remove**: Emoji icons from navigation items
-- **Add**: Permanent font colors for each pillar:
-  - **PROJECT**: Purple (to match PowerPoint header style)
-  - **FLOW**: Green (`text-status-green` / `hsl(142 71% 40%)`)
-  - **MATURITY**: Teal (`text-teal-600`)
-  - **VALUE**: Gold/Amber (`text-amber-500`)
+- **Remove**: Emoji icons from score display
+- **Add**: Permanent pillar-specific font colors (matching navigation)
+- **PROJECT**: Orange (`text-status-amber` or new `text-status-orange`)
+- **FLOW**: Green (`text-status-green`)
+- **MATURITY**: Teal (`text-status-teal`)
+- **VALUE**: Gold (`text-status-gold`)
+- **Set System Health = 65%** (hardcoded or calculated to show amber)
 
-### File: `src/components/PillarNavigation.tsx`
+### File: `src/components/Header.tsx`
 
-Update the navigation rendering to:
-- Remove the `<span className="text-lg">{column.emoji}</span>` line
-- Apply pillar-specific text colors that persist (not just on active)
-- Adjust active state to use background/border highlights
+```typescript
+// Pillar-specific permanent colors
+const pillarColors: Record<string, string> = {
+  project: 'text-status-amber',  // Orange for PROJECT
+  flow: 'text-status-green',
+  maturity: 'text-status-teal',
+  value: 'text-status-gold',
+};
 
-### File: `src/index.css`
-
-Add new CSS custom properties for Teal and Gold colors:
-```css
---status-teal: 174 60% 40%;
---status-gold: 45 93% 47%;
+// In render - remove emoji span, apply pillar color
+{scores.map((score) => (
+  <div key={score.id} className="text-center">
+    <span className={cn('text-xs font-bold uppercase', pillarColors[score.id])}>
+      {score.title}
+    </span>
+    <span className={cn('text-lg font-bold font-mono', pillarColors[score.id])}>
+      {score.percentage}%
+    </span>
+  </div>
+))}
 ```
-
-### File: `tailwind.config.ts`
-
-Add teal and gold to the status color palette.
 
 ---
 
-## Part 2: New PROJECT Pillar
+## Part 2: Path to Green as Independent Card
+
+### Current State
+- Path to Green is nested inside the "Health Indicators" card
+- Has a `border-t` separator inside the parent card
+
+### Proposed Changes
+- Extract Path to Green into its own independent floating `<div>` 
+- Match the same styling as Executive Summary (white background, border, rounded-lg)
+- Position as a separate section in the grid
+
+### File: `src/components/ProjectStatusCard.tsx`
+
+```typescript
+// Move Path to Green outside of Health Indicators card
+<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  {/* Project Metadata */}
+  <div className="space-y-3">...</div>
+
+  {/* Health Indicators ONLY */}
+  <div className="space-y-3">
+    <h3>Health Indicators</h3>
+    <div className="bg-background rounded-lg border p-4">
+      {/* RAG circles only */}
+    </div>
+  </div>
+</div>
+
+{/* Path to Green - Independent Card */}
+<div className="space-y-2">
+  <h3 className="text-sm font-semibold text-foreground">🎯 Path to Green</h3>
+  <div className="bg-background rounded-lg border p-4">
+    <p className="text-sm text-foreground whitespace-pre-line leading-relaxed">
+      {data.pathToGreen}
+    </p>
+  </div>
+</div>
+```
+
+---
+
+## Part 3: Learning Stop Component
 
 ### Based on PowerPoint Design
 
-The PROJECT column will display:
-1. **Project Metadata**
-   - Project Sponsors
-   - Project Manager
-   - Start Date / Baseline Finish / Estimated Finish
-
-2. **Health Indicators (RAG)**
-   - Scope, Budget, Schedule, Resources, Quality
-   - Each displayed as a colored circle (Green/Amber/Red)
-
-3. **Executive Summary**
-   - Concise 3-4 sentence summary of current project state
-
-4. **Path to Green**
-   - Actions needed to return project to full health (if Amber/Red)
-
-5. **Management Attention**
-   - Items needing leadership involvement or decisions
+A triangular visualization with:
+- **3 axes** forming a triangle:
+  - Top: "Product Result" (0 ⇒ 5)
+  - Bottom-left: "Procedure Methodology" (0 ⇒ 5)
+  - Bottom-right: "Process Teamwork" (0 ⇒ 5)
+- **3 yellow sticky notes** that can be positioned along each axis
+- STOP sign icon in corner
 
 ### New Files to Create
 
-#### `src/pages/ProjectPage.tsx`
-New page component for the PROJECT pillar using the PillarPageLayout.
+#### `src/components/LearningStop.tsx`
+Main component with:
+- SVG triangle outline
+- 3 slider tracks along each edge
+- 3 draggable yellow sticky elements
+- Labels for each axis
 
-#### `src/components/ProjectStatusCard.tsx`
-Main card component displaying:
-- Project metadata table (Sponsors, Manager, Dates)
-- RAG indicator row (Scope, Budget, Schedule, Resources, Quality)
-- Executive Summary text area
-- Path to Green section
-- Management Attention section
-
-#### `src/types/projectStatus.ts`
-New type definitions:
+#### `src/types/projectStatus.ts` (Update)
+Add Learning Stop data structure:
 ```typescript
-interface ProjectStatus {
-  id: string;
-  sponsors: string;
-  projectManager: string;
-  startDate: string;
-  baselineFinish: string;
-  estimatedFinish: string;
-  healthIndicators: {
-    scope: RAGStatus;
-    budget: RAGStatus;
-    schedule: RAGStatus;
-    resources: RAGStatus;
-    quality: RAGStatus;
-  };
-  executiveSummary: string;
-  pathToGreen: string;
-  managementAttention: string;
+export interface LearningStopData {
+  productResult: number;      // 0-5
+  procedureMethodology: number; // 0-5
+  processTeamwork: number;    // 0-5
+}
+
+export interface ProjectStatus {
+  // ... existing fields
+  learningStop: LearningStopData;
 }
 ```
 
-#### `src/data/projectStatusData.ts`
-Mock data for the project status display.
-
-### Files to Modify
-
-#### `src/types/dashboard.ts`
-Update `DashboardColumn.id` type to include `'project'`:
+#### `src/data/projectStatusData.ts` (Update)
+Add mock Learning Stop values:
 ```typescript
-id: 'project' | 'flow' | 'maturity' | 'value';
+learningStop: {
+  productResult: 4,
+  procedureMethodology: 3,
+  processTeamwork: 3.5,
+}
 ```
 
-Update `DashboardColumn.color` type to include `'purple'`:
-```typescript
-color: 'purple' | 'green' | 'blue' | 'amber';
+### Visual Design
+
+```text
+                    Product
+                    Result
+                   (0 ⇒ 5)
+                      ▲
+                     /🟨\
+                    /    \
+                   /      \
+                  /        \
+                 /          \
+                /     🟨     \
+               /              \
+              ▼───────🟨───────▼
+    Procedure                Process
+    Methodology              Teamwork
+    (0 ⇒ 5)                  (0 ⇒ 5)
 ```
 
-#### `src/data/dashboardData.ts`
-Add PROJECT as the first item in the array (before FLOW).
+### Component Structure
 
-#### `src/App.tsx`
-Add route for `/project` and update default redirect from `/flow` to `/project`.
-
-#### `src/components/PillarPageLayout.tsx`
-Update `getCurrentPillar()` to include `'project'`:
 ```typescript
-const getCurrentPillar = (): 'project' | 'flow' | 'maturity' | 'value' => {
-  if (location.pathname.includes('project')) return 'project';
-  // ... existing logic
+// LearningStop.tsx
+interface LearningStopProps {
+  data: LearningStopData;
+  onChange?: (data: LearningStopData) => void;
+}
+
+export const LearningStop = ({ data, onChange }: LearningStopProps) => {
+  const [values, setValues] = useState(data);
+
+  return (
+    <Card className="border-status-purple/30 bg-status-purple/5">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          🛑 LEARNING STOP
+          <span className="text-sm font-normal text-muted-foreground">
+            Team Reflection Scoring
+          </span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="flex flex-col lg:flex-row gap-6 items-center">
+          {/* Triangle Visualization (SVG) */}
+          <div className="relative w-64 h-56">
+            <svg viewBox="0 0 200 173" className="w-full h-full">
+              {/* Triangle outline */}
+              <polygon 
+                points="100,10 10,163 190,163" 
+                fill="none" 
+                stroke="hsl(270, 50%, 45%)" 
+                strokeWidth="2"
+              />
+              {/* Yellow sticky markers positioned based on values */}
+              {/* ... */}
+            </svg>
+            {/* Axis labels */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 text-center">
+              <span className="font-bold text-blue-700">Product</span>
+              <span className="text-sm block text-blue-600">Result</span>
+            </div>
+            {/* ... other labels */}
+          </div>
+
+          {/* Sliders Column */}
+          <div className="flex-1 space-y-6 min-w-[200px]">
+            {/* Product Result Slider */}
+            <div className="space-y-2">
+              <label className="text-sm font-semibold flex justify-between">
+                <span>Product Result</span>
+                <span className="text-status-purple">{values.productResult}/5</span>
+              </label>
+              <Slider
+                value={[values.productResult]}
+                max={5}
+                step={0.5}
+                onValueChange={([v]) => updateValue('productResult', v)}
+              />
+            </div>
+            
+            {/* Procedure Methodology Slider */}
+            <div className="space-y-2">...</div>
+            
+            {/* Process Teamwork Slider */}
+            <div className="space-y-2">...</div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
 };
 ```
 
-#### `src/components/BottleneckImprovement.tsx`
-Add project-specific constraints configuration.
+### Sticky Note Positioning Logic
 
-#### `src/data/audienceQuestions.ts`
-Add PROJECT to `PillarType` and health score questions.
-
----
-
-## Visual Design
-
-### Navigation Bar (After Changes)
-```text
-┌─────────────────────────────────────────────────────────────┐
-│  [PROJECT]   [FLOW]   [MATURITY]   [VALUE]                 │
-│   purple     green      teal       gold                     │
-└─────────────────────────────────────────────────────────────┘
-```
-No emojis, text-only with permanent pillar colors.
-
-### PROJECT Card Layout (Based on PowerPoint)
-```text
-┌─────────────────────────────────────────────────────────────┐
-│ 📋 PROJECT                           Overall Project Status │
-│ Project Status Overview                              [●●●]  │
-├─────────────────────────────────────────────────────────────┤
-│ ┌─────────────────────┐  ┌────────────────────────────────┐ │
-│ │ Project Sponsors    │  │ Scope  Budget Schedule Res Qty │ │
-│ │ Project Manager     │  │  [●]    [●]    [●]    [●] [●] │ │
-│ │ Start Date          │  ├────────────────────────────────┤ │
-│ │ Baseline Finish     │  │ Path to Green                  │ │
-│ │ Estimated Finish    │  │ [Actions to return to health]  │ │
-│ └─────────────────────┘  └────────────────────────────────┘ │
-├─────────────────────────────────────────────────────────────┤
-│ Executive Summary                                           │
-│ [3-4 sentence summary of current project state]             │
-├─────────────────────────────────────────────────────────────┤
-│ Management Attention                                        │
-│ [Items needing leadership decisions]                        │
-└─────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Color Palette Summary
-
-| Pillar   | Color Name | HSL Value           | Tailwind Class       |
-|----------|------------|---------------------|----------------------|
-| PROJECT  | Purple     | 270 50% 45%         | `text-purple-600`    |
-| FLOW     | Green      | 142 71% 40%         | `text-status-green`  |
-| MATURITY | Teal       | 174 60% 40%         | `text-teal-600`      |
-| VALUE    | Gold       | 45 93% 47%          | `text-amber-500`     |
+The yellow stickies will be positioned along each triangle edge based on slider values:
+- Value 0 = at vertex
+- Value 5 = at midpoint of opposite edge
+- Linear interpolation between
 
 ---
 
 ## Files Summary
 
-### New Files (4)
-- `src/pages/ProjectPage.tsx`
-- `src/components/ProjectStatusCard.tsx`
-- `src/types/projectStatus.ts`
-- `src/data/projectStatusData.ts`
+### New Files (1)
+- `src/components/LearningStop.tsx` - Triangle visualization with sliders
 
-### Modified Files (9)
-- `src/components/PillarNavigation.tsx` - Remove emojis, add permanent colors
-- `src/index.css` - Add teal/gold CSS variables
-- `tailwind.config.ts` - Add teal/gold to theme
-- `src/types/dashboard.ts` - Add 'project' to id union type
-- `src/data/dashboardData.ts` - Add PROJECT column data
-- `src/App.tsx` - Add /project route, change default
-- `src/components/PillarPageLayout.tsx` - Add project to pillar detection
-- `src/components/BottleneckImprovement.tsx` - Add project constraints
-- `src/data/audienceQuestions.ts` - Add project to PillarType
+### Modified Files (4)
+- `src/components/Header.tsx` - Remove emoji icons, add pillar colors
+- `src/components/ProjectStatusCard.tsx` - Extract Path to Green to independent card
+- `src/types/projectStatus.ts` - Add LearningStopData interface
+- `src/data/projectStatusData.ts` - Add mock learningStop data
+- `src/pages/ProjectPage.tsx` - Import and render LearningStop component
 
 ---
 
 ## Implementation Order
 
-1. Add CSS variables and Tailwind config for new colors
-2. Update type definitions (dashboard.ts, projectStatus.ts)
-3. Update PillarNavigation styling (remove emojis, add colors)
-4. Create PROJECT data and components
-5. Add PROJECT route and update navigation
-6. Update dependent components (PillarPageLayout, BottleneckImprovement)
-7. Test all navigation and pillar pages
+1. Update types and mock data for Learning Stop
+2. Modify Header to remove icons and add pillar-specific colors
+3. Restructure ProjectStatusCard to extract Path to Green
+4. Create LearningStop component with triangle SVG and sliders
+5. Integrate LearningStop into ProjectPage below ProjectStatusCard
+6. Test slider interactions and sticky positioning
