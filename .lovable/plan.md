@@ -1,180 +1,346 @@
 
 
-# Add Program Status Overview Component
+# MATURITY Pillar Enhancement: Submenu Navigation + PM Skill Assessment
 
 ## Overview
-Add a new **Program Status Overview** section above the existing Project Status Overview on the Project page. This component will display:
-- Program-level metadata (Sponsor, Manager)
-- A table of projects with baseline and estimated finish dates
-- Overall program health indicators (6 RAG indicators including Risk)
-- Executive Summary, Path to Green, and Management Attention sections
+This plan implements four key changes:
 
-Based on the PowerPoint design, this is a higher-level view that aggregates multiple projects.
-
----
-
-## Visual Reference (from PowerPoint)
-
-The design shows:
-- **Header**: "PROGRAM STATUS OVERVIEW" with "Overall Program Status" badge + green indicator (top right)
-- **Left Column**:
-  - Program Sponsor / Project Manager fields (purple header labels)
-  - 6 RAG indicators: Scope, Budget, Risk, Schedule, Resources, Quality
-  - Executive Summary box (tall)
-- **Right Column**:
-  - Projects table: Project name | Baseline Finish | Estimated Finish
-  - Path to Green box
-  - Management Attention box
+1. **System Health = 58%** (update header)
+2. **Overall Program Status = amber** (update program status data)
+3. **MATURITY submenu with two tabs**: Capability Strength (existing) + Competency Mapping (new PM Skill Assessment)
+4. **Download Report button** to export PM Skill Assessment to PDF
 
 ---
 
-## Implementation Plan
+## Part 1: Quick Data Updates
 
-### 1. Create Type Definition
+### 1.1 System Health = 58%
 
-**New file: `src/types/programStatus.ts`**
+**File: `src/components/Header.tsx`** (Line 56)
 
+Change fixed health score:
 ```typescript
-import { RAGStatus } from './project';
-
-export interface ProgramHealthIndicators {
-  scope: RAGStatus;
-  budget: RAGStatus;
-  risk: RAGStatus;      // NEW - Program has Risk, Project does not
-  schedule: RAGStatus;
-  resources: RAGStatus;
-  quality: RAGStatus;
-}
-
-export interface ProgramProject {
-  id: string;
-  name: string;
-  baselineFinish: string;
-  estimatedFinish: string;
-}
-
-export interface ProgramStatus {
-  sponsor: string;
-  projectManager: string;
-  overallStatus: RAGStatus;
-  healthIndicators: ProgramHealthIndicators;
-  projects: ProgramProject[];
-  executiveSummary: string;
-  pathToGreen: string;
-  managementAttention: string;
-}
+// Line 56: Change from 65 to 58
+const overallScore = 58;
 ```
 
-### 2. Create Mock Data
+### 1.2 Overall Program Status = amber
 
-**New file: `src/data/programStatusData.ts`**
+**File: `src/data/programStatusData.ts`** (Line 6)
 
 ```typescript
-import { ProgramStatus } from '@/types/programStatus';
+// Line 6: Change from 'green' to 'amber'
+overallStatus: 'amber',
+```
 
-export const programStatusData: ProgramStatus = {
-  sponsor: 'Jane Mitchell',
-  projectManager: 'Sarah Thompson',
-  overallStatus: 'green',
-  healthIndicators: {
-    scope: 'green',
-    budget: 'green',
-    risk: 'amber',
-    schedule: 'red',
-    resources: 'green',
-    quality: 'green',
-  },
-  projects: [
-    { id: 'proj-1', name: 'Project 1', baselineFinish: '2024-06-30', estimatedFinish: '2024-07-15' },
-    { id: 'proj-2', name: 'Project 2', baselineFinish: '2024-08-15', estimatedFinish: '2024-08-20' },
-    { id: 'proj-3', name: 'Project 3', baselineFinish: '2024-09-30', estimatedFinish: '2024-09-30' },
-    { id: 'proj-4', name: 'Project 4', baselineFinish: '2024-12-15', estimatedFinish: '2024-12-31' },
-  ],
-  executiveSummary: 'Program is progressing well with 3 of 4 projects on track...',
-  pathToGreen: '• Address schedule delays in Project 1...',
-  managementAttention: '• Budget approval needed for Q3 contingency...',
+---
+
+## Part 2: MATURITY Submenu Architecture
+
+### Visual Concept
+
+```text
+MATURITY Page Header:
+┌─────────────────────────────────────────────────────────────────┐
+│ [Capability Strength]  [Competency Mapping]  ← Tab Navigation   │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│   Tab Content (existing KPIs or new PM Skill Assessment)        │
+│                                                                 │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### 2.1 Update MaturityPage with Tabs
+
+**File: `src/pages/MaturityPage.tsx`**
+
+Transform to use Tabs component with two views:
+- **Capability Strength** - Existing DashboardColumnCard content
+- **Competency Mapping** - New PM Skill Assessment component
+
+```typescript
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+const MaturityPage = () => {
+  return (
+    <PillarPageLayout>
+      <div className="max-w-4xl mx-auto">
+        <Tabs defaultValue="capability" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-6">
+            <TabsTrigger value="capability">Capability Strength</TabsTrigger>
+            <TabsTrigger value="competency">Competency Mapping</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="capability">
+            <DashboardColumnCard ... />
+          </TabsContent>
+          
+          <TabsContent value="competency">
+            <PMSkillAssessment />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </PillarPageLayout>
+  );
 };
 ```
 
-### 3. Create Component
+---
 
-**New file: `src/components/ProgramStatusCard.tsx`**
+## Part 3: PM Skill Assessment Component
 
-Key layout structure matching PowerPoint:
+Based on the uploaded reference images, this is a multi-step assessment tool with:
+- 9 knowledge areas from the Excel data
+- 5-level maturity scale (1-Unaware to 5-Expert)
+- Step-by-step flow with progress bar
+- Radar chart visualization for results
+- Download Report functionality
 
-```text
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ PROGRAM STATUS OVERVIEW                    [Overall Program Status] [●]      │
-├───────────────────────────────────┬──────────────────────────────────────────┤
-│ ┌─────────────────┬─────────────┐ │ ┌──────────────────────────────────────┐ │
-│ │ Program Sponsor │ Value       │ │ │ Project | Baseline Finish | Est Fin  │ │
-│ ├─────────────────┼─────────────┤ │ ├──────────────────────────────────────┤ │
-│ │ Project Manager │ Value       │ │ │ Project 1 | 2024-06-30 | 2024-07-15 │ │
-│ └─────────────────┴─────────────┘ │ │ Project 2 | 2024-08-15 | 2024-08-20 │ │
-│                                   │ │ Project 3 | 2024-09-30 | 2024-09-30 │ │
-│ [Scope][Budget][Risk][Sched][Res] │ │ Project 4 | 2024-12-15 | 2024-12-31 │ │
-│   🟢    🟢     🟡    🔴    🟢    │ └──────────────────────────────────────┘ │
-│                                   │                                          │
-│ ┌───────────────────────────────┐ │ ┌──────────────────────────────────────┐ │
-│ │ Executive Summary             │ │ │ Path to Green                        │ │
-│ │ [Content...]                  │ │ │ [Content...]                         │ │
-│ │                               │ │ └──────────────────────────────────────┘ │
-│ │                               │ │ ┌──────────────────────────────────────┐ │
-│ │                               │ │ │ Management Attention                 │ │
-│ │                               │ │ │ [Content...]                         │ │
-│ └───────────────────────────────┘ │ └──────────────────────────────────────┘ │
-└───────────────────────────────────┴──────────────────────────────────────────┘
-```
+### 3.1 Create Assessment Data Types
 
-Component features:
-- Purple-themed card (matching Project)
-- Program Sponsor/Manager with purple label backgrounds
-- 6 RAG indicators in a row (Scope, Budget, Risk, Schedule, Resources, Quality)
-- Projects table with date formatting
-- Two-column layout on desktop, stacked on mobile
-- Executive Summary on left (tall), Path to Green + Management Attention stacked on right
-
-### 4. Update Project Page
-
-**File: `src/pages/ProjectPage.tsx`**
-
-Add the new component above the existing ProjectStatusCard:
+**New file: `src/types/skillAssessment.ts`**
 
 ```typescript
-import { ProgramStatusCard } from '@/components/ProgramStatusCard';
-import { programStatusData } from '@/data/programStatusData';
+export type MaturityLevel = 1 | 2 | 3 | 4 | 5;
 
-// In render:
-<div className="space-y-6">
-  <ProgramStatusCard data={programStatusData} />
-  <ProjectStatusCard data={projectStatusData} />
-  <LearningStop data={projectStatusData.learningStop} />
-</div>
+export interface KnowledgeArea {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;  // emoji for visual reference
+}
+
+export interface MaturityLevelOption {
+  level: MaturityLevel;
+  label: string;
+  description: string;
+}
+
+export interface AssessmentResult {
+  areaId: string;
+  level: MaturityLevel;
+}
+```
+
+### 3.2 Create Assessment Data
+
+**New file: `src/data/skillAssessmentData.ts`**
+
+Based on the Excel data and reference images:
+
+```typescript
+export const knowledgeAreas: KnowledgeArea[] = [
+  { id: 'integration', name: 'Integration Management', description: 'Coordinating all aspects of the project...', icon: '🔗' },
+  { id: 'scope', name: 'Scope Management', description: 'Defining and controlling what is and is not included...', icon: '🎯' },
+  { id: 'time', name: 'Time Management', description: 'Planning and controlling the project schedule', icon: '⏱️' },
+  { id: 'cost', name: 'Cost Management', description: 'Planning, estimating, budgeting, and controlling costs', icon: '💰' },
+  { id: 'quality', name: 'Quality Management', description: 'Ensuring the project meets quality requirements...', icon: '✨' },
+  { id: 'hr', name: 'Human Resource Management', description: 'Organizing, managing, and leading the project team', icon: '👥' },
+  { id: 'communications', name: 'Communications Management', description: 'Planning, managing, and controlling communications', icon: '💬' },
+  { id: 'risk', name: 'Risk Management', description: 'Identifying, analyzing, and responding to risks', icon: '⚠️' },
+  { id: 'procurement', name: 'Procurement Management', description: 'Acquiring goods and services from outside', icon: '📦' },
+];
+
+export const maturityLevels: MaturityLevelOption[] = [
+  { level: 1, label: 'Unaware', description: 'Lack of awareness of this knowledge area' },
+  { level: 2, label: 'Emerging', description: 'Aware but partial and unconfident implementation' },
+  { level: 3, label: 'Developing', description: 'Aware of PM and Org. processes but unconfident implementation' },
+  { level: 4, label: 'Proficient', description: 'Knowledge of PM and Org. processes and confident implementation' },
+  { level: 5, label: 'Expert', description: 'Knowledge of PM and Org. processes and proactive implementation' },
+];
+
+// Organizational averages from Excel for radar chart comparison
+export const organizationalAverages = {
+  integration: 3.4,
+  scope: 3.43,
+  time: 3.57,
+  cost: null, // NA in data
+  quality: 2.97,
+  hr: 2.8,
+  communications: 3.27,
+  risk: 2.4,
+  procurement: null, // NA in data
+};
+```
+
+### 3.3 Create PM Skill Assessment Component
+
+**New file: `src/components/PMSkillAssessment.tsx`**
+
+Multi-phase component:
+- **Intro Screen**: Overview of assessment (9 areas, 5 levels, ~5 minutes)
+- **Assessment Flow**: Step through each knowledge area with 5-option selection
+- **Results Screen**: Radar chart + strengths/focus areas + Download button
+
+Key features:
+- Progress bar showing current step (X/9)
+- Previous/Next navigation
+- Radio-button selection for maturity levels (matching the reference design)
+- Color-coded level badges (1=red, 2=orange, 3=yellow, 4=green, 5=teal)
+- Selected state shows light blue background with checkmark
+
+```text
+Layout for each assessment step:
+
+┌──────────────────────────────────────────────────────────────────┐
+│ PM Skill Assessment                                    3/9       │
+│ Evaluate your project management competencies                    │
+│ ▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░ (progress bar)                          │
+├──────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ⏱️ Time Management                                             │
+│  Planning and controlling the project schedule                  │
+│                                                                  │
+│  RATE YOUR CURRENT PROFICIENCY                                  │
+│                                                                  │
+│  ┌───────────────────────────────────────────────────────────┐  │
+│  │ 1  Unaware                                                │  │
+│  │    Lack of awareness of this knowledge area               │  │
+│  └───────────────────────────────────────────────────────────┘  │
+│  ┌───────────────────────────────────────────────────────────┐  │
+│  │ 2  Emerging                                               │  │
+│  │    Aware but partial and unconfident implementation       │  │
+│  └───────────────────────────────────────────────────────────┘  │
+│  ... (3, 4, 5)                                                  │
+│                                                                  │
+│  ‹ Previous                                   [Next ›]          │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+### 3.4 Create Competency Radar Chart Component
+
+**New file: `src/components/CompetencyRadarChart.tsx`**
+
+Uses Recharts RadarChart to visualize:
+- User's assessment results (filled area)
+- Optional: Organizational average overlay for comparison
+
+```typescript
+import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer } from 'recharts';
+```
+
+### 3.5 Results Screen Layout
+
+```text
+Results Screen:
+
+┌──────────────────────────────────────────────────────────────────┐
+│  Your Competency Profile                                         │
+├────────────────────────────┬─────────────────────────────────────┤
+│                            │  Strengths                          │
+│   [RADAR CHART]            │  ● Integration Management (4)       │
+│   Shows 9 knowledge        │  ● Communications (4)               │
+│   areas with scores        │                                     │
+│                            │  Focus Areas                        │
+│                            │  ● Risk Management (2)              │
+│                            │  ● Cost Management (1)              │
+├────────────────────────────┴─────────────────────────────────────┤
+│                                                                  │
+│  [Retake Assessment]            [Download Report]                │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Files to Create
+## Part 4: PDF Export Functionality
 
-| File | Purpose |
-|------|---------|
-| `src/types/programStatus.ts` | Type definitions for program status |
-| `src/data/programStatusData.ts` | Mock data for the program |
-| `src/components/ProgramStatusCard.tsx` | Main component |
+### 4.1 Install html2pdf.js (or use jspdf + html2canvas)
 
-## Files to Modify
+The project already has dependencies we can leverage. We'll use `html2canvas` + `jspdf` approach for better control:
 
-| File | Change |
-|------|--------|
-| `src/pages/ProjectPage.tsx` | Import and render ProgramStatusCard above ProjectStatusCard |
+**New dependencies needed**: `html2canvas`, `jspdf`
+
+### 4.2 Create PDF Export Utility
+
+**New file: `src/lib/exportPdf.ts`**
+
+```typescript
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
+
+export const exportToPdf = async (elementRef: HTMLElement, filename: string) => {
+  const canvas = await html2canvas(elementRef, { scale: 2 });
+  const imgData = canvas.toDataURL('image/png');
+  
+  const pdf = new jsPDF('p', 'mm', 'a4');
+  const pdfWidth = pdf.internal.pageSize.getWidth();
+  const pdfHeight = pdf.internal.pageSize.getHeight();
+  const imgWidth = canvas.width;
+  const imgHeight = canvas.height;
+  const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+  
+  pdf.addImage(imgData, 'PNG', 0, 0, imgWidth * ratio, imgHeight * ratio);
+  pdf.save(`${filename}.pdf`);
+};
+```
+
+### 4.3 Download Report Button Implementation
+
+In the results screen of PMSkillAssessment:
+
+```typescript
+const reportRef = useRef<HTMLDivElement>(null);
+
+const handleDownloadReport = async () => {
+  if (reportRef.current) {
+    await exportToPdf(reportRef.current, 'PM-Skill-Assessment-Report');
+    toast.success('Report downloaded successfully');
+  }
+};
+
+// Wrap results content in ref:
+<div ref={reportRef}>
+  {/* Radar chart and results content */}
+</div>
+
+<Button onClick={handleDownloadReport}>
+  <Download className="h-4 w-4 mr-2" />
+  Download Report
+</Button>
+```
 
 ---
 
-## Technical Notes
+## Part 5: Styling Guidelines
 
-- The Program has 6 health indicators (adds **Risk** compared to Project's 5)
-- Uses same `RAGStatus` type from `src/types/project.ts`
-- Follows existing card styling patterns with purple theming
-- Uses the same date formatting utility from ProjectStatusCard
-- Responsive: 2-column on lg+, single column on mobile
+Following the reference images, the design uses:
+- **Header**: Teal/cyan gradient text for "PM Skill Assessment"
+- **Progress bar**: Teal gradient fill
+- **Level badges**: Numbered circles with colors (red-1, orange-2, yellow-3, green-4, teal-5)
+- **Selected state**: Light blue/cyan background with border + checkmark icon
+- **Buttons**: Teal primary button for "Next", outline for "Previous"
+- **Cards**: White/light gray backgrounds with subtle borders
+
+This aligns with the MATURITY pillar's blue theme while maintaining the reference design aesthetic.
+
+---
+
+## Files Summary
+
+| File | Action | Purpose |
+|------|--------|---------|
+| `src/components/Header.tsx` | Modify | Set System Health to 58% |
+| `src/data/programStatusData.ts` | Modify | Set Overall Program Status to amber |
+| `src/pages/MaturityPage.tsx` | Modify | Add Tabs for submenu navigation |
+| `src/types/skillAssessment.ts` | Create | Type definitions for assessment |
+| `src/data/skillAssessmentData.ts` | Create | Knowledge areas + maturity levels data |
+| `src/components/PMSkillAssessment.tsx` | Create | Main assessment component (intro, steps, results) |
+| `src/components/CompetencyRadarChart.tsx` | Create | Recharts radar visualization |
+| `src/lib/exportPdf.ts` | Create | PDF export utility |
+| `package.json` | Modify | Add html2canvas, jspdf dependencies |
+
+---
+
+## Implementation Order
+
+1. Update System Health (58%) and Program Status (amber) - quick data changes
+2. Install PDF dependencies (html2canvas, jspdf)
+3. Create type definitions and assessment data files
+4. Create CompetencyRadarChart component
+5. Create PMSkillAssessment component with all phases
+6. Create PDF export utility
+7. Update MaturityPage with tab navigation
+8. Test full assessment flow and PDF download
 
