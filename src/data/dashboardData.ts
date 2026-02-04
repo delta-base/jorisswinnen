@@ -2,6 +2,15 @@ import { DashboardColumn } from '@/types/dashboard';
 
 export const dashboardData: DashboardColumn[] = [
   {
+    id: 'project',
+    emoji: '📋',
+    title: 'PROJECT',
+    subtitle: 'Project Status Overview',
+    color: 'purple',
+    sections: [],
+    ownerQuestion: 'What is the overall project health and what needs leadership attention?',
+  },
+  {
     id: 'flow',
     emoji: '🟢',
     title: 'FLOW',
@@ -44,7 +53,7 @@ export const dashboardData: DashboardColumn[] = [
     emoji: '🔵',
     title: 'MATURITY',
     subtitle: 'Capability Strength',
-    color: 'blue',
+    color: 'teal',
     sections: [
       {
         title: '👥 Skill & Competence Growth',

@@ -47,13 +47,18 @@ interface ConstraintConfig {
   placeholder: string;
 }
 
-type PillarType = 'flow' | 'maturity' | 'value';
+type PillarType = 'project' | 'flow' | 'maturity' | 'value';
 
 interface BottleneckImprovementProps {
   pillar?: PillarType;
 }
 
 const constraintConfigs: Record<PillarType, ConstraintConfig[]> = {
+  project: [
+    { key: 'scopeCreep', label: '⛔ Scope creep or change pressure:', placeholder: 'What scope changes are threatening the baseline?' },
+    { key: 'budgetPressure', label: '⛔ Budget or cost overrun risk:', placeholder: 'What financial pressures need attention?' },
+    { key: 'resourceGap', label: '⛔ Resource or staffing gap:', placeholder: 'Where are we short on people or skills?' },
+  ],
   flow: [
     { key: 'deliveryBlocker', label: '⛔ Biggest delivery blocker this week:', placeholder: "What's causing delays in order-to-delivery flow?" },
     { key: 'waitTime', label: '⛔ Wait time or handoff issue:', placeholder: 'Where is work sitting idle between steps?' },
@@ -72,6 +77,7 @@ const constraintConfigs: Record<PillarType, ConstraintConfig[]> = {
 };
 
 const pillarLabels: Record<PillarType, { emoji: string; name: string }> = {
+  project: { emoji: '📋', name: 'Project' },
   flow: { emoji: '🟢', name: 'Flow' },
   maturity: { emoji: '🔵', name: 'Maturity' },
   value: { emoji: '🟠', name: 'Value' },

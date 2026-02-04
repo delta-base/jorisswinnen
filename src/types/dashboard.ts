@@ -14,11 +14,11 @@ export interface KPISection {
 }
 
 export interface DashboardColumn {
-  id: 'flow' | 'maturity' | 'value';
+  id: 'project' | 'flow' | 'maturity' | 'value';
   emoji: string;
   title: string;
   subtitle: string;
-  color: 'green' | 'blue' | 'amber';
+  color: 'purple' | 'green' | 'teal' | 'amber';
   sections: KPISection[];
   ownerQuestion: string;
 }

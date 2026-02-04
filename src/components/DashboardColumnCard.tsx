@@ -18,6 +18,15 @@ interface DashboardColumnCardProps {
 }
 
 const colorConfig = {
+  purple: {
+    border: 'border-t-status-purple',
+    headerBg: 'bg-status-purple/10',
+    accent: 'text-status-purple',
+    button: 'bg-status-purple hover:bg-status-purple/90 text-white',
+    qaBg: 'bg-gradient-to-br from-status-purple/15 to-status-purple/5',
+    qaShadow: 'shadow-[0_4px_20px_-4px_hsl(270_50%_45%_/_0.25)]',
+    qaBorder: 'border-status-purple/30',
+  },
   green: {
     border: 'border-t-status-green',
     headerBg: 'bg-status-green/10',
@@ -27,14 +36,14 @@ const colorConfig = {
     qaShadow: 'shadow-[0_4px_20px_-4px_hsl(142_71%_40%_/_0.25)]',
     qaBorder: 'border-status-green/30',
   },
-  blue: {
-    border: 'border-t-primary',
-    headerBg: 'bg-primary/10',
-    accent: 'text-primary',
-    button: 'bg-primary hover:bg-primary/90 text-white',
-    qaBg: 'bg-gradient-to-br from-primary/15 to-primary/5',
-    qaShadow: 'shadow-[0_4px_20px_-4px_hsl(217_91%_50%_/_0.25)]',
-    qaBorder: 'border-primary/30',
+  teal: {
+    border: 'border-t-status-teal',
+    headerBg: 'bg-status-teal/10',
+    accent: 'text-status-teal',
+    button: 'bg-status-teal hover:bg-status-teal/90 text-white',
+    qaBg: 'bg-gradient-to-br from-status-teal/15 to-status-teal/5',
+    qaShadow: 'shadow-[0_4px_20px_-4px_hsl(174_60%_40%_/_0.25)]',
+    qaBorder: 'border-status-teal/30',
   },
   amber: {
     border: 'border-t-status-amber',
@@ -262,8 +271,9 @@ export const DashboardColumnCard = ({ column, allColumns, onAnswerSubmit, fullWi
                 onClick={(e) => {
                   e.stopPropagation();
                   const pillarMap: Record<string, PillarType> = {
+                    purple: 'project',
                     green: 'flow',
-                    blue: 'maturity', 
+                    teal: 'maturity', 
                     amber: 'value'
                   };
                   const pillar = pillarMap[column.color];
