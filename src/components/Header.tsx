@@ -53,7 +53,7 @@ export const Header = ({ lastUpdated, columns }: HeaderProps) => {
   }, [columns]);
 
   // Fixed System Health Score at 65%
-  const overallScore = 65;
+  const overallScore = 58;
 
   const getScoreColor = (pct: number) => {
     if (pct >= 70) return 'text-status-green';
