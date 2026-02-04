@@ -85,10 +85,10 @@ export const ProjectStatusCard = ({ data }: ProjectStatusCardProps) => {
             </div>
           </div>
 
-          {/* Health Indicators + Path to Green */}
+          {/* Health Indicators ONLY */}
           <div className="space-y-3">
             <h3 className="text-sm font-semibold text-foreground">Health Indicators</h3>
-            <div className="bg-background rounded-lg border p-4 space-y-4">
+            <div className="bg-background rounded-lg border p-4">
               {/* RAG Indicators Row */}
               <div className="flex justify-between items-center">
                 {indicatorLabels.map((key) => (
@@ -100,15 +100,17 @@ export const ProjectStatusCard = ({ data }: ProjectStatusCardProps) => {
                   </div>
                 ))}
               </div>
-
-              {/* Path to Green */}
-              <div className="pt-2 border-t">
-                <h4 className="text-xs font-semibold text-muted-foreground mb-2">Path to Green</h4>
-                <p className="text-sm text-foreground whitespace-pre-line leading-relaxed">
-                  {data.pathToGreen}
-                </p>
-              </div>
             </div>
+          </div>
+        </div>
+
+        {/* Path to Green - Independent Card */}
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-foreground">🎯 Path to Green</h3>
+          <div className="bg-background rounded-lg border p-4">
+            <p className="text-sm text-foreground whitespace-pre-line leading-relaxed">
+              {data.pathToGreen}
+            </p>
           </div>
         </div>
 

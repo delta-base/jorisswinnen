@@ -27,4 +27,9 @@ export const projectStatusData: ProjectStatus = {
     '• Budget approval needed for contingency reserve ($50K)\n' +
     '• Executive sponsor alignment on revised timeline\n' +
     '• Cross-team dependency with Platform team blocking integration milestone',
+  learningStop: {
+    productResult: 4,
+    procedureMethodology: 3,
+    processTeamwork: 3.5,
+  },
 };
