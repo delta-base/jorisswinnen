@@ -53,7 +53,7 @@ export const dashboardData: DashboardColumn[] = [
     emoji: '🔵',
     title: 'MATURITY',
     subtitle: 'Capability Strength',
-    color: 'teal',
+    color: 'blue',
     sections: [
       {
         title: '👥 Skill & Competence Growth',

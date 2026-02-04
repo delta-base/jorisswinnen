@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Activity } from 'lucide-react';
 import { DashboardColumn } from '@/types/dashboard';
+import { NavLink } from './NavLink';
 import { cn } from '@/lib/utils';
 
 interface HeaderProps {
@@ -8,15 +10,33 @@ interface HeaderProps {
   columns: DashboardColumn[];
 }
 
-// Pillar-specific permanent colors
-const pillarColors: Record<string, string> = {
-  project: 'text-status-amber',
-  flow: 'text-status-green',
-  maturity: 'text-status-teal',
-  value: 'text-status-gold',
+// Color config for nav buttons
+const pillarNavConfig: Record<string, { text: string; hover: string; active: string }> = {
+  project: {
+    text: 'text-status-purple',
+    hover: 'hover:bg-status-purple/15',
+    active: 'bg-status-purple text-white',
+  },
+  flow: {
+    text: 'text-status-green',
+    hover: 'hover:bg-status-green/15',
+    active: 'bg-status-green text-white',
+  },
+  maturity: {
+    text: 'text-status-blue',
+    hover: 'hover:bg-status-blue/15',
+    active: 'bg-status-blue text-white',
+  },
+  value: {
+    text: 'text-status-gold',
+    hover: 'hover:bg-status-gold/15',
+    active: 'bg-status-gold text-black',
+  },
 };
 
 export const Header = ({ lastUpdated, columns }: HeaderProps) => {
+  const location = useLocation();
+
   const scores = useMemo(() => {
     return columns.map((col) => {
       const allKpis = col.sections.flatMap((s) => s.kpis);
@@ -47,6 +67,13 @@ export const Header = ({ lastUpdated, columns }: HeaderProps) => {
     return 'hsl(0, 84%, 55%)';
   };
 
+  const isActive = (pillarId: string) => {
+    if (pillarId === 'project') {
+      return location.pathname === '/' || location.pathname === '/project';
+    }
+    return location.pathname === `/${pillarId}`;
+  };
+
   return (
     <header className="bg-card/95 backdrop-blur-md border-b border-border sticky top-0 z-50 shadow-sm">
       <div className="container mx-auto px-4 lg:px-8">
@@ -62,7 +89,7 @@ export const Header = ({ lastUpdated, columns }: HeaderProps) => {
             </div>
           </div>
 
-          {/* Right: Health Summary (compact) */}
+          {/* Right: Health Gauge + Navigation */}
           <div className="flex items-center gap-4 lg:gap-6">
             {/* Overall Gauge */}
             <div className="flex items-center gap-2">
@@ -100,18 +127,33 @@ export const Header = ({ lastUpdated, columns }: HeaderProps) => {
               </div>
             </div>
 
-            {/* Pillar Scores (hidden on mobile) */}
-            <div className="hidden lg:flex items-center gap-4">
-              {scores.map((score) => (
-                <div key={score.id} className="text-center">
-                  <span className={cn('text-xs font-bold uppercase block', pillarColors[score.id])}>
-                    {score.title}
-                  </span>
-                  <span className={cn('text-lg font-bold font-mono', pillarColors[score.id])}>
-                    {score.percentage}%
-                  </span>
-                </div>
-              ))}
+            {/* Pillar Navigation */}
+            <div className="hidden md:flex items-center gap-1">
+              {scores.map((score) => {
+                const config = pillarNavConfig[score.id];
+                const active = isActive(score.id);
+                
+                return (
+                  <NavLink
+                    key={score.id}
+                    to={`/${score.id}`}
+                    className={cn(
+                      'flex flex-col items-center px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-all duration-200',
+                      active 
+                        ? config.active 
+                        : cn(config.text, config.hover)
+                    )}
+                  >
+                    <span>{score.title}</span>
+                    <span className={cn(
+                      'text-[10px] font-mono',
+                      active ? 'opacity-90' : 'opacity-70'
+                    )}>
+                      {score.id === 'project' ? '●' : `${score.percentage}%`}
+                    </span>
+                  </NavLink>
+                );
+              })}
             </div>
           </div>
         </div>

@@ -36,14 +36,14 @@ const colorConfig = {
     qaShadow: 'shadow-[0_4px_20px_-4px_hsl(142_71%_40%_/_0.25)]',
     qaBorder: 'border-status-green/30',
   },
-  teal: {
-    border: 'border-t-status-teal',
-    headerBg: 'bg-status-teal/10',
-    accent: 'text-status-teal',
-    button: 'bg-status-teal hover:bg-status-teal/90 text-white',
-    qaBg: 'bg-gradient-to-br from-status-teal/15 to-status-teal/5',
-    qaShadow: 'shadow-[0_4px_20px_-4px_hsl(174_60%_40%_/_0.25)]',
-    qaBorder: 'border-status-teal/30',
+  blue: {
+    border: 'border-t-status-blue',
+    headerBg: 'bg-status-blue/10',
+    accent: 'text-status-blue',
+    button: 'bg-status-blue hover:bg-status-blue/90 text-white',
+    qaBg: 'bg-gradient-to-br from-status-blue/15 to-status-blue/5',
+    qaShadow: 'shadow-[0_4px_20px_-4px_hsl(217_91%_50%_/_0.25)]',
+    qaBorder: 'border-status-blue/30',
   },
   amber: {
     border: 'border-t-status-amber',
@@ -273,7 +273,7 @@ export const DashboardColumnCard = ({ column, allColumns, onAnswerSubmit, fullWi
                   const pillarMap: Record<string, PillarType> = {
                     purple: 'project',
                     green: 'flow',
-                    teal: 'maturity', 
+                    blue: 'maturity', 
                     amber: 'value'
                   };
                   const pillar = pillarMap[column.color];

@@ -2,7 +2,6 @@ import { ReactNode, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { format } from 'date-fns';
 import { Header } from './Header';
-import { PillarNavigation } from './PillarNavigation';
 import { WeeklyHighlights } from './WeeklyHighlights';
 import { BottleneckImprovement } from './BottleneckImprovement';
 import { AIChatButton } from './AIChatButton';
@@ -31,7 +30,6 @@ export const PillarPageLayout = ({ children }: PillarPageLayoutProps) => {
   return (
     <div className="min-h-screen bg-background">
       <Header lastUpdated={lastUpdated} columns={dashboardData} />
-      <PillarNavigation />
 
       <main className="container mx-auto px-4 lg:px-8 py-6 space-y-6">
         {/* Weekly Highlights - filtered by current pillar */}

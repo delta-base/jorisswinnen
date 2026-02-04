@@ -67,6 +67,7 @@ export default {
           red: "hsl(var(--status-red))",
           teal: "hsl(var(--status-teal))",
           purple: "hsl(var(--status-purple))",
+          blue: "hsl(var(--status-blue))",
           gold: "hsl(var(--status-gold))",
         },
         chart: {
