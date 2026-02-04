@@ -7,7 +7,7 @@ import { ShareButtons } from '@/components/ShareButtons';
 interface InlineAIResponseProps {
   content: string;
   isLoading: boolean;
-  color: 'purple' | 'green' | 'teal' | 'amber';
+  color: 'purple' | 'green' | 'blue' | 'amber';
   questionContext?: string;
 }
 
@@ -24,11 +24,11 @@ const colorConfig = {
     accent: 'text-status-green',
     iconBg: 'bg-status-green/10',
   },
-  teal: {
-    bg: 'bg-status-teal/5',
-    border: 'border-status-teal/20',
-    accent: 'text-status-teal',
-    iconBg: 'bg-status-teal/10',
+  blue: {
+    bg: 'bg-status-blue/5',
+    border: 'border-status-blue/20',
+    accent: 'text-status-blue',
+    iconBg: 'bg-status-blue/10',
   },
   amber: {
     bg: 'bg-status-amber/5',
@@ -44,7 +44,7 @@ export const InlineAIResponse = ({ content, isLoading, color, questionContext }:
   const pillarLabels = {
     purple: 'PROJECT',
     green: 'FLOW',
-    teal: 'MATURITY',
+    blue: 'MATURITY',
     amber: 'VALUE',
   };
 

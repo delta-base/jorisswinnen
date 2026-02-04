@@ -18,7 +18,7 @@ export interface DashboardColumn {
   emoji: string;
   title: string;
   subtitle: string;
-  color: 'purple' | 'green' | 'teal' | 'amber';
+  color: 'purple' | 'green' | 'blue' | 'amber';
   sections: KPISection[];
   ownerQuestion: string;
 }
