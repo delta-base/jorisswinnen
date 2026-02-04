@@ -8,24 +8,32 @@ interface HeaderProps {
   columns: DashboardColumn[];
 }
 
+// Pillar-specific permanent colors
+const pillarColors: Record<string, string> = {
+  project: 'text-status-amber',
+  flow: 'text-status-green',
+  maturity: 'text-status-teal',
+  value: 'text-status-gold',
+};
+
 export const Header = ({ lastUpdated, columns }: HeaderProps) => {
   const scores = useMemo(() => {
     return columns.map((col) => {
       const allKpis = col.sections.flatMap((s) => s.kpis);
       const goodCount = allKpis.filter((k) => k.status === 'good').length;
       const total = allKpis.length;
-      const percentage = Math.round((goodCount / total) * 100);
+      const percentage = total > 0 ? Math.round((goodCount / total) * 100) : 0;
       
       return {
         id: col.id,
-        emoji: col.emoji,
         title: col.title,
         percentage,
       };
     });
   }, [columns]);
 
-  const overallScore = Math.round(scores.reduce((sum, s) => sum + s.percentage, 0) / scores.length);
+  // Fixed System Health Score at 65%
+  const overallScore = 65;
 
   const getScoreColor = (pct: number) => {
     if (pct >= 70) return 'text-status-green';
@@ -96,13 +104,10 @@ export const Header = ({ lastUpdated, columns }: HeaderProps) => {
             <div className="hidden lg:flex items-center gap-4">
               {scores.map((score) => (
                 <div key={score.id} className="text-center">
-                  <div className="flex items-center gap-1">
-                    <span className="text-sm">{score.emoji}</span>
-                    <span className="text-xs font-medium text-muted-foreground uppercase">
-                      {score.title}
-                    </span>
-                  </div>
-                  <span className={cn('text-lg font-bold font-mono', getScoreColor(score.percentage))}>
+                  <span className={cn('text-xs font-bold uppercase block', pillarColors[score.id])}>
+                    {score.title}
+                  </span>
+                  <span className={cn('text-lg font-bold font-mono', pillarColors[score.id])}>
                     {score.percentage}%
                   </span>
                 </div>
