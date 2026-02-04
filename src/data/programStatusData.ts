@@ -3,7 +3,7 @@ import { ProgramStatus } from '@/types/programStatus';
 export const programStatusData: ProgramStatus = {
   sponsor: 'Jane Mitchell',
   projectManager: 'Sarah Thompson',
-  overallStatus: 'green',
+  overallStatus: 'amber',
   healthIndicators: {
     scope: 'green',
     budget: 'green',
