@@ -10,7 +10,7 @@ import {
 interface KPIRowProps {
   kpi: KPI;
   fullWidth?: boolean;
-  pillarColor?: 'green' | 'blue' | 'amber';
+  pillarColor?: 'purple' | 'green' | 'teal' | 'amber';
 }
 
 export const KPIRow = ({ kpi, fullWidth = false, pillarColor = 'amber' }: KPIRowProps) => {
@@ -29,13 +29,17 @@ export const KPIRow = ({ kpi, fullWidth = false, pillarColor = 'amber' }: KPIRow
   };
 
   const tooltipStyles = {
+    purple: {
+      bg: 'bg-status-purple/15 border-status-purple/30',
+      text: 'text-status-purple',
+    },
     green: {
       bg: 'bg-status-green/15 border-status-green/30',
       text: 'text-status-green',
     },
-    blue: {
-      bg: 'bg-blue-500/15 border-blue-500/30',
-      text: 'text-blue-600',
+    teal: {
+      bg: 'bg-status-teal/15 border-status-teal/30',
+      text: 'text-status-teal',
     },
     amber: {
       bg: 'bg-status-amber/15 border-status-amber/30',

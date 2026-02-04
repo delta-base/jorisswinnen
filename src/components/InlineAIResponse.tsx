@@ -7,22 +7,28 @@ import { ShareButtons } from '@/components/ShareButtons';
 interface InlineAIResponseProps {
   content: string;
   isLoading: boolean;
-  color: 'green' | 'blue' | 'amber';
+  color: 'purple' | 'green' | 'teal' | 'amber';
   questionContext?: string;
 }
 
 const colorConfig = {
+  purple: {
+    bg: 'bg-status-purple/5',
+    border: 'border-status-purple/20',
+    accent: 'text-status-purple',
+    iconBg: 'bg-status-purple/10',
+  },
   green: {
     bg: 'bg-status-green/5',
     border: 'border-status-green/20',
     accent: 'text-status-green',
     iconBg: 'bg-status-green/10',
   },
-  blue: {
-    bg: 'bg-primary/5',
-    border: 'border-primary/20',
-    accent: 'text-primary',
-    iconBg: 'bg-primary/10',
+  teal: {
+    bg: 'bg-status-teal/5',
+    border: 'border-status-teal/20',
+    accent: 'text-status-teal',
+    iconBg: 'bg-status-teal/10',
   },
   amber: {
     bg: 'bg-status-amber/5',
@@ -36,8 +42,9 @@ export const InlineAIResponse = ({ content, isLoading, color, questionContext }:
   const config = colorConfig[color];
 
   const pillarLabels = {
+    purple: 'PROJECT',
     green: 'FLOW',
-    blue: 'MATURITY',
+    teal: 'MATURITY',
     amber: 'VALUE',
   };
 

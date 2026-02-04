@@ -3,6 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import ProjectPage from "./pages/ProjectPage";
 import FlowPage from "./pages/FlowPage";
 import MaturityPage from "./pages/MaturityPage";
 import ValuePage from "./pages/ValuePage";
@@ -17,7 +18,8 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Navigate to="/flow" replace />} />
+          <Route path="/" element={<Navigate to="/project" replace />} />
+          <Route path="/project" element={<ProjectPage />} />
           <Route path="/flow" element={<FlowPage />} />
           <Route path="/maturity" element={<MaturityPage />} />
           <Route path="/value" element={<ValuePage />} />

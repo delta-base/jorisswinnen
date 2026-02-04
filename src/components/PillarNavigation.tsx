@@ -4,17 +4,30 @@ import { dashboardData } from '@/data/dashboardData';
 import { cn } from '@/lib/utils';
 
 const colorConfig = {
-  green: 'data-[active=true]:bg-status-green/15 data-[active=true]:text-status-green data-[active=true]:border-status-green',
-  blue: 'data-[active=true]:bg-primary/15 data-[active=true]:text-primary data-[active=true]:border-primary',
-  amber: 'data-[active=true]:bg-status-amber/15 data-[active=true]:text-status-amber data-[active=true]:border-status-amber',
+  purple: {
+    text: 'text-status-purple font-bold',
+    active: 'data-[active=true]:bg-status-purple/15 data-[active=true]:border-status-purple',
+  },
+  green: {
+    text: 'text-status-green font-bold',
+    active: 'data-[active=true]:bg-status-green/15 data-[active=true]:border-status-green',
+  },
+  teal: {
+    text: 'text-status-teal font-bold',
+    active: 'data-[active=true]:bg-status-teal/15 data-[active=true]:border-status-teal',
+  },
+  amber: {
+    text: 'text-status-gold font-bold',
+    active: 'data-[active=true]:bg-status-gold/15 data-[active=true]:border-status-gold',
+  },
 };
 
 export const PillarNavigation = () => {
   const location = useLocation();
 
   const isActive = (path: string) => {
-    if (path === '/flow') {
-      return location.pathname === '/' || location.pathname === '/flow';
+    if (path === '/project') {
+      return location.pathname === '/' || location.pathname === '/project';
     }
     return location.pathname === path;
   };
@@ -33,14 +46,14 @@ export const PillarNavigation = () => {
                 to={path}
                 data-active={active}
                 className={cn(
-                  'flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium',
+                  'flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm',
                   'border-2 border-transparent transition-all duration-200',
-                  'text-muted-foreground hover:text-foreground hover:bg-muted/50',
-                  colorConfig[column.color]
+                  'hover:bg-muted/50',
+                  colorConfig[column.color].text,
+                  colorConfig[column.color].active
                 )}
               >
-                <span className="text-lg">{column.emoji}</span>
-                <span className="hidden sm:inline">{column.title}</span>
+                <span>{column.title}</span>
               </NavLink>
             );
           })}

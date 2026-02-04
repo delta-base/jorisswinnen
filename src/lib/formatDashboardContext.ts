@@ -2,7 +2,7 @@ import { DashboardColumn } from '@/types/dashboard';
 
 export function formatDashboardContext(
   columns: DashboardColumn[],
-  currentPillar?: 'flow' | 'maturity' | 'value'
+  currentPillar?: 'project' | 'flow' | 'maturity' | 'value'
 ): string {
   const lines: string[] = [];
 
@@ -67,8 +67,14 @@ export function formatDashboardContext(
   return lines.join('\n');
 }
 
-export function getSuggestedQuestions(pillar: 'flow' | 'maturity' | 'value'): string[] {
+export function getSuggestedQuestions(pillar: 'project' | 'flow' | 'maturity' | 'value'): string[] {
   const questions = {
+    project: [
+      "What is the overall project health status?",
+      "Which areas need management attention?",
+      "What actions are needed to return to green?",
+      "How are we tracking against the baseline?",
+    ],
     flow: [
       "Where is flow breaking down and why?",
       "How can we reduce WIP per coordinator?",

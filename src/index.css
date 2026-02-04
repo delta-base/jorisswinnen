@@ -43,6 +43,9 @@
     --status-green: 142 71% 40%;
     --status-amber: 38 92% 45%;
     --status-red: 0 84% 55%;
+    --status-teal: 174 60% 40%;
+    --status-purple: 270 50% 45%;
+    --status-gold: 45 93% 47%;
 
     /* Chart colors */
     --chart-1: 217 91% 50%;

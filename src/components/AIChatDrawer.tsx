@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 interface AIChatDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  currentPillar: 'flow' | 'maturity' | 'value';
+  currentPillar: 'project' | 'flow' | 'maturity' | 'value';
 }
 
 export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawerProps) => {
@@ -59,18 +59,21 @@ export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawer
   };
 
   const pillarColors = {
+    project: 'text-status-purple',
     flow: 'text-status-green',
-    maturity: 'text-primary',
-    value: 'text-status-amber',
+    maturity: 'text-status-teal',
+    value: 'text-status-gold',
   };
 
   const pillarBgColors = {
+    project: 'bg-status-purple/10 border-status-purple/30 hover:bg-status-purple/20',
     flow: 'bg-status-green/10 border-status-green/30 hover:bg-status-green/20',
-    maturity: 'bg-primary/10 border-primary/30 hover:bg-primary/20',
-    value: 'bg-status-amber/10 border-status-amber/30 hover:bg-status-amber/20',
+    maturity: 'bg-status-teal/10 border-status-teal/30 hover:bg-status-teal/20',
+    value: 'bg-status-gold/10 border-status-gold/30 hover:bg-status-gold/20',
   };
 
   const pillarLabels = {
+    project: 'PROJECT',
     flow: 'FLOW',
     maturity: 'MATURITY',
     value: 'VALUE',
