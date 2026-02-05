@@ -88,64 +88,62 @@ export const PerformanceReview = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Section */}
-      <div ref={headerRef}>
-        <Card className="overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-red-500 via-amber-500 to-green-500" />
-          <CardHeader className="pb-4">
-            <div className="flex items-center justify-between flex-wrap gap-4">
-              <div className="flex items-center gap-3">
-                <FileText className="h-7 w-7 text-primary" />
-                <h2 className="text-2xl font-bold text-foreground">Performance Review System</h2>
-              </div>
-              <Button
-                onClick={handleExportAllToPdf}
-                disabled={isExporting}
-                className="bg-gradient-to-r from-primary to-primary/80"
-              >
-                <Download className="mr-2 h-4 w-4" />
-                {isExporting ? 'Generating PDF...' : 'Download All Reports'}
-              </Button>
+      {/* Header Section - visible */}
+      <Card className="overflow-hidden">
+        <div className="h-1.5 bg-gradient-to-r from-red-500 via-amber-500 to-green-500" />
+        <CardHeader className="pb-4">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <FileText className="h-7 w-7 text-primary" />
+              <h2 className="text-2xl font-bold text-foreground">Performance Review System</h2>
             </div>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  Role
-                </label>
-                <Input
-                  placeholder="Enter role title"
-                  value={reviewData.role}
-                  onChange={(e) => setReviewData((prev) => ({ ...prev, role: e.target.value }))}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  Review Period
-                </label>
-                <Input
-                  placeholder="e.g., Q2 2026"
-                  value={reviewData.reviewPeriod}
-                  onChange={(e) => setReviewData((prev) => ({ ...prev, reviewPeriod: e.target.value }))}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  Projects Assessed
-                </label>
-                <Input
-                  placeholder="List key projects"
-                  value={reviewData.projectsAssessed}
-                  onChange={(e) => setReviewData((prev) => ({ ...prev, projectsAssessed: e.target.value }))}
-                />
-              </div>
+            <Button
+              onClick={handleExportAllToPdf}
+              disabled={isExporting}
+              className="bg-gradient-to-r from-primary to-primary/80"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              {isExporting ? 'Generating PDF...' : 'Download All Reports'}
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                Role
+              </label>
+              <Input
+                placeholder="Enter role title"
+                value={reviewData.role}
+                onChange={(e) => setReviewData((prev) => ({ ...prev, role: e.target.value }))}
+              />
             </div>
-          </CardContent>
-        </Card>
-      </div>
+            <div className="space-y-2">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                Review Period
+              </label>
+              <Input
+                placeholder="e.g., Q2 2026"
+                value={reviewData.reviewPeriod}
+                onChange={(e) => setReviewData((prev) => ({ ...prev, reviewPeriod: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                Projects Assessed
+              </label>
+              <Input
+                placeholder="List key projects"
+                value={reviewData.projectsAssessed}
+                onChange={(e) => setReviewData((prev) => ({ ...prev, projectsAssessed: e.target.value }))}
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-      {/* Tabs for 4 Stages */}
+      {/* Tabs for 4 Stages - Interactive UI */}
       <Tabs defaultValue="self-assessment" className="w-full">
         <TabsList className="grid w-full grid-cols-4 mb-6">
           <TabsTrigger value="self-assessment">Self-Assessment</TabsTrigger>
@@ -154,42 +152,84 @@ export const PerformanceReview = () => {
           <TabsTrigger value="development">Development Actions</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="self-assessment" forceMount className="data-[state=inactive]:hidden">
-          <div ref={selfAssessmentRef}>
-            <SelfAssessmentStage
-              data={reviewData.selfAssessment}
-              onChange={(data) => setReviewData((prev) => ({ ...prev, selfAssessment: data }))}
-            />
-          </div>
+        <TabsContent value="self-assessment">
+          <SelfAssessmentStage
+            data={reviewData.selfAssessment}
+            onChange={(data) => setReviewData((prev) => ({ ...prev, selfAssessment: data }))}
+          />
         </TabsContent>
 
-        <TabsContent value="manager-assessment" forceMount className="data-[state=inactive]:hidden">
-          <div ref={managerAssessmentRef}>
-            <ManagerAssessmentStage
-              data={reviewData.managerAssessment}
-              onChange={(data) => setReviewData((prev) => ({ ...prev, managerAssessment: data }))}
-            />
-          </div>
+        <TabsContent value="manager-assessment">
+          <ManagerAssessmentStage
+            data={reviewData.managerAssessment}
+            onChange={(data) => setReviewData((prev) => ({ ...prev, managerAssessment: data }))}
+          />
         </TabsContent>
 
-        <TabsContent value="comparison" forceMount className="data-[state=inactive]:hidden">
-          <div ref={comparisonRef}>
-            <ComparisonStage
-              selfData={reviewData.selfAssessment}
-              managerData={reviewData.managerAssessment}
-            />
-          </div>
+        <TabsContent value="comparison">
+          <ComparisonStage
+            selfData={reviewData.selfAssessment}
+            managerData={reviewData.managerAssessment}
+          />
         </TabsContent>
 
-        <TabsContent value="development" forceMount className="data-[state=inactive]:hidden">
-          <div ref={developmentRef}>
-            <DevelopmentActionsStage
-              data={reviewData.developmentActions}
-              onChange={(data) => setReviewData((prev) => ({ ...prev, developmentActions: data }))}
-            />
-          </div>
+        <TabsContent value="development">
+          <DevelopmentActionsStage
+            data={reviewData.developmentActions}
+            onChange={(data) => setReviewData((prev) => ({ ...prev, developmentActions: data }))}
+          />
         </TabsContent>
       </Tabs>
+
+      {/* Off-screen PDF Export Container - always rendered, hidden from view */}
+      <div 
+        className="fixed -left-[9999px] top-0 w-[210mm] bg-white p-4"
+        aria-hidden="true"
+      >
+        {/* Header for PDF */}
+        <div ref={headerRef} className="mb-6">
+          <div className="border-b-2 border-primary pb-4 mb-4">
+            <h1 className="text-2xl font-bold text-foreground">Performance Review Report</h1>
+            <div className="grid grid-cols-3 gap-4 mt-4 text-sm">
+              <div><span className="font-semibold">Role:</span> {reviewData.role || 'Not specified'}</div>
+              <div><span className="font-semibold">Review Period:</span> {reviewData.reviewPeriod || 'Not specified'}</div>
+              <div><span className="font-semibold">Projects:</span> {reviewData.projectsAssessed || 'Not specified'}</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Self Assessment for PDF */}
+        <div ref={selfAssessmentRef} className="mb-8">
+          <SelfAssessmentStage
+            data={reviewData.selfAssessment}
+            onChange={() => {}}
+          />
+        </div>
+
+        {/* Manager Assessment for PDF */}
+        <div ref={managerAssessmentRef} className="mb-8">
+          <ManagerAssessmentStage
+            data={reviewData.managerAssessment}
+            onChange={() => {}}
+          />
+        </div>
+
+        {/* Comparison for PDF */}
+        <div ref={comparisonRef} className="mb-8">
+          <ComparisonStage
+            selfData={reviewData.selfAssessment}
+            managerData={reviewData.managerAssessment}
+          />
+        </div>
+
+        {/* Development Actions for PDF */}
+        <div ref={developmentRef}>
+          <DevelopmentActionsStage
+            data={reviewData.developmentActions}
+            onChange={() => {}}
+          />
+        </div>
+      </div>
     </div>
   );
 };
