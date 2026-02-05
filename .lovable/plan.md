@@ -1,18 +1,17 @@
 
 
-# Fix Performance Review PDF Export - All 4 Stages
+# Fix PDF Export - Temporarily Show Hidden Sections
 
 ## Problem Identified
 
-The "Download All Reports" button currently only captures **1 stage** (the active tab) instead of all **4 stages**. This is because Radix UI's `TabsContent` component unmounts inactive tabs by default.
-
-**Root Cause**: When `handleExportAllToPdf` runs, only the currently visible tab's content exists in the DOM. The refs for other tabs return `null`, so they're skipped during PDF generation.
-
----
+The `data-[state=inactive]:hidden` Tailwind class applies `display: none` to inactive tabs. Even with `forceMount`, html2canvas may skip elements with `display: none` because they have zero dimensions in the DOM.
 
 ## Solution
 
-Use the `forceMount` prop on each `TabsContent` to keep all 4 stages rendered in the DOM at all times, but hide inactive ones with CSS. This allows the PDF export to capture all sections.
+Temporarily remove the hidden state from all sections before capturing, then restore it after PDF generation. This is done by:
+
+1. Adding a wrapper div with a special class during export
+2. Using CSS to override the hidden state during export
 
 ---
 
@@ -20,52 +19,111 @@ Use the `forceMount` prop on each `TabsContent` to keep all 4 stages rendered in
 
 ### File: `src/components/PerformanceReview/PerformanceReview.tsx`
 
-**Change 1**: Add `forceMount` to all `TabsContent` components and use conditional visibility
+**Change 1**: Add a state for export mode and apply a wrapper class
 
 ```typescript
-// Lines 157-191: Update TabsContent components
+const [isExporting, setIsExporting] = useState(false);
 
-<TabsContent value="self-assessment" forceMount className="data-[state=inactive]:hidden">
-  <div ref={selfAssessmentRef}>
-    <SelfAssessmentStage ... />
-  </div>
-</TabsContent>
-
-<TabsContent value="manager-assessment" forceMount className="data-[state=inactive]:hidden">
-  <div ref={managerAssessmentRef}>
-    <ManagerAssessmentStage ... />
-  </div>
-</TabsContent>
-
-<TabsContent value="comparison" forceMount className="data-[state=inactive]:hidden">
-  <div ref={comparisonRef}>
-    <ComparisonStage ... />
-  </div>
-</TabsContent>
-
-<TabsContent value="development" forceMount className="data-[state=inactive]:hidden">
-  <div ref={developmentRef}>
-    <DevelopmentActionsStage ... />
-  </div>
-</TabsContent>
+// Wrapper gets a class during export
+<div className={isExporting ? 'pdf-export-mode' : ''}>
+  {/* Tabs content */}
+</div>
 ```
 
-**How it works**:
-- `forceMount` keeps the content in the DOM even when inactive
-- `data-[state=inactive]:hidden` uses Tailwind to hide inactive tabs visually
-- The refs will now always point to valid DOM elements
-- PDF export can capture all 4 sections
+**Change 2**: Update the export function to use visibility override
+
+```typescript
+const handleExportAllToPdf = async () => {
+  setIsExporting(true);
+  
+  // Wait for React to re-render with all sections visible
+  await new Promise(resolve => setTimeout(resolve, 100));
+  
+  try {
+    const sections: HTMLElement[] = [];
+    
+    if (selfAssessmentRef.current) sections.push(selfAssessmentRef.current);
+    if (managerAssessmentRef.current) sections.push(managerAssessmentRef.current);
+    if (comparisonRef.current) sections.push(comparisonRef.current);
+    if (developmentRef.current) sections.push(developmentRef.current);
+
+    console.log('Sections to export:', sections.length); // Debug log
+
+    if (sections.length === 0) {
+      toast.error('No content to export');
+      return;
+    }
+
+    const filename = `Performance-Review-${reviewData.role || 'PM'}-${new Date().toISOString().split('T')[0]}`;
+    await exportMultiSectionPdf(sections, filename, headerRef.current);
+    toast.success('All reports downloaded successfully');
+  } catch (error) {
+    toast.error('Failed to generate PDF');
+    console.error('PDF Export Error:', error);
+  } finally {
+    setIsExporting(false);
+  }
+};
+```
+
+**Change 3**: Add CSS override for export mode in TabsContent styling
+
+Replace the hidden class approach with a more html2canvas-friendly one using `visibility` and `position: absolute`:
+
+```typescript
+<TabsContent 
+  value="self-assessment" 
+  forceMount 
+  className={`${isExporting ? '' : 'data-[state=inactive]:hidden'}`}
+>
+```
+
+Or better: render all sections unconditionally during export by changing the structure.
 
 ---
 
-## Technical Details
+## Alternative (More Reliable) Solution
 
-| Aspect | Before | After |
-|--------|--------|-------|
-| DOM presence | Only active tab | All 4 tabs |
-| Visible content | Active tab only | Active tab only |
-| PDF capture | 1 section | 4 sections |
-| Performance | Lighter DOM | Slightly heavier (4x content) |
+Instead of relying on `forceMount` with hidden classes, render all sections in a **separate hidden container** specifically for PDF export:
+
+### New Structure:
+
+```typescript
+{/* Visible Tabs - normal user interaction */}
+<Tabs defaultValue="self-assessment">
+  <TabsList>...</TabsList>
+  <TabsContent value="self-assessment">
+    <SelfAssessmentStage ... />
+  </TabsContent>
+  {/* ... other tabs */}
+</Tabs>
+
+{/* Hidden PDF Export Container - always rendered, hidden from view */}
+<div 
+  className="fixed -left-[9999px] top-0 w-[210mm] bg-white"
+  aria-hidden="true"
+>
+  <div ref={headerRef}>...</div>
+  <div ref={selfAssessmentRef}>
+    <SelfAssessmentStage data={reviewData.selfAssessment} onChange={() => {}} />
+  </div>
+  <div ref={managerAssessmentRef}>
+    <ManagerAssessmentStage data={reviewData.managerAssessment} onChange={() => {}} />
+  </div>
+  <div ref={comparisonRef}>
+    <ComparisonStage ... />
+  </div>
+  <div ref={developmentRef}>
+    <DevelopmentActionsStage ... />
+  </div>
+</div>
+```
+
+This approach:
+- Keeps the interactive tabs working normally
+- Creates a separate off-screen container for PDF capture
+- Guarantees all 4 sections are always in the DOM and visible to html2canvas
+- Uses `position: fixed` with negative left position to hide from view
 
 ---
 
@@ -73,19 +131,20 @@ Use the `forceMount` prop on each `TabsContent` to keep all 4 stages rendered in
 
 | File | Change |
 |------|--------|
-| `src/components/PerformanceReview/PerformanceReview.tsx` | Add `forceMount` and hidden class to TabsContent |
+| `src/components/PerformanceReview/PerformanceReview.tsx` | Add off-screen PDF container with all 4 sections |
 
 ---
 
 ## Expected Result
 
 After this fix:
-- Clicking "Download All Reports" will generate a multi-page PDF containing:
-  1. Header (Role, Review Period, Projects)
-  2. Self-Assessment stage (full table)
-  3. Manager Assessment stage (full table)
-  4. Comparison & Gaps stage (full table with gap indicators)
-  5. Development Actions stage (full table with progress bars)
-- Each section will be properly paginated with high clarity
-- No footer will be included
+- The "Download All Reports" button will reliably capture all 4 stages
+- The PDF will contain:
+  1. Header section
+  2. Self-Assessment (full table)
+  3. Manager Assessment (full table)
+  4. Comparison & Gaps (with gap indicators)
+  5. Development Actions (with progress bars)
+- Each section paginated properly with high clarity (scale: 2)
+- No footer included
 
