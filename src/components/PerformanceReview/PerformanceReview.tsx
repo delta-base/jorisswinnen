@@ -154,7 +154,7 @@ export const PerformanceReview = () => {
           <TabsTrigger value="development">Development Actions</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="self-assessment">
+        <TabsContent value="self-assessment" forceMount className="data-[state=inactive]:hidden">
           <div ref={selfAssessmentRef}>
             <SelfAssessmentStage
               data={reviewData.selfAssessment}
@@ -163,7 +163,7 @@ export const PerformanceReview = () => {
           </div>
         </TabsContent>
 
-        <TabsContent value="manager-assessment">
+        <TabsContent value="manager-assessment" forceMount className="data-[state=inactive]:hidden">
           <div ref={managerAssessmentRef}>
             <ManagerAssessmentStage
               data={reviewData.managerAssessment}
@@ -172,7 +172,7 @@ export const PerformanceReview = () => {
           </div>
         </TabsContent>
 
-        <TabsContent value="comparison">
+        <TabsContent value="comparison" forceMount className="data-[state=inactive]:hidden">
           <div ref={comparisonRef}>
             <ComparisonStage
               selfData={reviewData.selfAssessment}
@@ -181,7 +181,7 @@ export const PerformanceReview = () => {
           </div>
         </TabsContent>
 
-        <TabsContent value="development">
+        <TabsContent value="development" forceMount className="data-[state=inactive]:hidden">
           <div ref={developmentRef}>
             <DevelopmentActionsStage
               data={reviewData.developmentActions}
