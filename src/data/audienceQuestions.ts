@@ -1,5 +1,5 @@
 export type AudienceType = 'executive' | 'delivery';
-export type PillarType = 'project' | 'flow' | 'maturity' | 'value';
+export type PillarType = 'project' | 'flow' | 'maturity' | 'value' | 'sales';
 
 export interface QuestionSet {
   title: string;
