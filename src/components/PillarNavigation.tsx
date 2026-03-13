@@ -20,6 +20,10 @@ const colorConfig = {
     text: 'text-status-gold font-bold',
     active: 'data-[active=true]:bg-status-gold/15 data-[active=true]:border-status-gold',
   },
+  rose: {
+    text: 'text-status-rose font-bold',
+    active: 'data-[active=true]:bg-status-rose/15 data-[active=true]:border-status-rose',
+  },
 };
 
 export const PillarNavigation = () => {

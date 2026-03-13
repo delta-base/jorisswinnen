@@ -9,7 +9,7 @@ export type Message = {
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
 
-export function useAIChat(currentPillar: 'project' | 'flow' | 'maturity' | 'value') {
+export function useAIChat(currentPillar: 'project' | 'flow' | 'maturity' | 'value' | 'sales') {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

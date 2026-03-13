@@ -7,7 +7,7 @@ import { ShareButtons } from '@/components/ShareButtons';
 interface InlineAIResponseProps {
   content: string;
   isLoading: boolean;
-  color: 'purple' | 'green' | 'blue' | 'amber';
+  color: 'purple' | 'green' | 'blue' | 'amber' | 'rose';
   questionContext?: string;
 }
 
@@ -35,6 +35,12 @@ const colorConfig = {
     border: 'border-status-amber/20',
     accent: 'text-status-amber',
     iconBg: 'bg-status-amber/10',
+  },
+  rose: {
+    bg: 'bg-status-rose/5',
+    border: 'border-status-rose/20',
+    accent: 'text-status-rose',
+    iconBg: 'bg-status-rose/10',
   },
 };
 

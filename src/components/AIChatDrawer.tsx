@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 interface AIChatDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  currentPillar: 'project' | 'flow' | 'maturity' | 'value';
+  currentPillar: 'project' | 'flow' | 'maturity' | 'value' | 'sales';
 }
 
 export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawerProps) => {

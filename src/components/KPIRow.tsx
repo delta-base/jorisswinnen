@@ -10,7 +10,7 @@ import {
 interface KPIRowProps {
   kpi: KPI;
   fullWidth?: boolean;
-  pillarColor?: 'purple' | 'green' | 'blue' | 'amber';
+  pillarColor?: 'purple' | 'green' | 'blue' | 'amber' | 'rose';
 }
 
 export const KPIRow = ({ kpi, fullWidth = false, pillarColor = 'amber' }: KPIRowProps) => {
@@ -44,6 +44,10 @@ export const KPIRow = ({ kpi, fullWidth = false, pillarColor = 'amber' }: KPIRow
     amber: {
       bg: 'bg-status-amber/15 border-status-amber/30',
       text: 'text-status-amber',
+    },
+    rose: {
+      bg: 'bg-status-rose/15 border-status-rose/30',
+      text: 'text-status-rose',
     },
   };
 
