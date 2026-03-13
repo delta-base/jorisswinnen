@@ -8,6 +8,7 @@ import ProjectPage from "./pages/ProjectPage";
 import FlowPage from "./pages/FlowPage";
 import MaturityPage from "./pages/MaturityPage";
 import ValuePage from "./pages/ValuePage";
+import SalesPage from "./pages/SalesPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
