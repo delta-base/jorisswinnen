@@ -11,6 +11,60 @@ export const dashboardData: DashboardColumn[] = [
     ownerQuestion: 'What is the overall project health and what needs leadership attention?',
   },
   {
+    id: 'sales',
+    emoji: '💰',
+    title: 'SALES',
+    subtitle: 'Sales Pipeline & Revenue Health',
+    color: 'rose',
+    sections: [
+      {
+        title: '📞 BDR Metrics',
+        kpis: [
+          { id: 'outbound-seq', name: 'Outbound sequences/week', target: '25-35', actual: 20, trend: 'down', status: 'critical', description: 'Pipeline generation activity' },
+          { id: 'response-rate', name: 'Response rate', target: '> 8%', actual: '5%', trend: 'down', status: 'critical', description: 'Message quality & targeting' },
+          { id: 'meetings-booked', name: 'Meetings booked/week', target: '4-6', actual: 3, trend: 'down', status: 'critical', description: 'Pipeline creation output' },
+          { id: 'show-rate', name: 'Show rate', target: '> 75%', actual: '55%', trend: 'down', status: 'critical', description: 'Lead quality & commitment' },
+          { id: 'ae-qualification', name: 'AE qualification rate', target: '> 70%', actual: '20%', trend: 'down', status: 'critical', description: 'Lead quality alignment' },
+          { id: 'pipeline-contribution', name: 'Pipeline contribution (x)', target: '≥ 3x', actual: '3x', trend: 'stable', status: 'good', description: 'Coverage ratio health' },
+        ],
+      },
+      {
+        title: '🎯 AE Metrics',
+        kpis: [
+          { id: 'discovery-demo', name: 'Discovery → Demo', target: '> 70%', actual: '40%', trend: 'down', status: 'critical', description: 'Discovery call effectiveness' },
+          { id: 'demo-trial', name: 'Demo → Trial', target: '> 60%', actual: '25%', trend: 'down', status: 'critical', description: 'Demo persuasion & fit' },
+          { id: 'trial-close', name: 'Trial → Close', target: '> 55%', actual: '15%', trend: 'down', status: 'critical', description: 'Trial-to-revenue conversion' },
+          { id: 'sales-cycle', name: 'Sales cycle (days)', target: '14-45d', actual: '75d', trend: 'up', status: 'critical', description: 'Deal velocity' },
+          { id: 'avg-acv', name: 'Avg ACV', target: '€20-40K', actual: '€10K', trend: 'down', status: 'critical', description: 'Deal size & value capture' },
+          { id: 'win-rate-snyk', name: 'Win rate vs Snyk', target: '> 55%', actual: '35%', trend: 'down', status: 'critical', description: 'Competitive positioning' },
+          { id: 'win-rate-checkmarx', name: 'Win rate vs Checkmarx', target: '> 65%', actual: '45%', trend: 'down', status: 'warning', description: 'Competitive positioning' },
+        ],
+      },
+      {
+        title: '🤝 CS Metrics',
+        kpis: [
+          { id: 'time-first-scan', name: 'Time to first scan', target: '< 10min', actual: '60min', trend: 'up', status: 'critical', description: 'Onboarding friction' },
+          { id: 'time-first-finding', name: 'Time to first finding', target: '< 7d', actual: '18d', trend: 'up', status: 'critical', description: 'Time to value realization' },
+          { id: 'nrr', name: 'Net Revenue Retention (NRR)', target: '> 110%', actual: '80%', trend: 'down', status: 'critical', description: 'Expansion vs churn balance' },
+          { id: 'grr', name: 'Gross Revenue Retention (GRR)', target: '> 90%', actual: '70%', trend: 'down', status: 'critical', description: 'Base revenue protection' },
+          { id: 'qbr-completion', name: 'QBR completion rate', target: '100%', actual: '60%', trend: 'down', status: 'critical', description: 'Strategic account engagement' },
+          { id: 'champion-logins', name: 'Champion login frequency', target: 'Weekly', actual: 'Monthly', trend: 'down', status: 'critical', description: 'Product stickiness signal' },
+          { id: 'csat-nps', name: 'CSAT / NPS', target: '> 40', actual: 15, trend: 'down', status: 'critical', description: 'Customer satisfaction & advocacy' },
+        ],
+      },
+      {
+        title: '📊 Funnel Health',
+        kpis: [
+          { id: 'icp-fit', name: 'ICP fit %', target: '> 80%', actual: '62%', trend: 'up', status: 'warning', description: 'Target market alignment' },
+          { id: 'champion-pct', name: 'Champion identified %', target: '> 70%', actual: '45%', trend: 'up', status: 'warning', description: 'Deal sponsor coverage' },
+          { id: 'expansion-pct', name: 'Expansion opportunity %', target: '> 30%', actual: '18%', trend: 'up', status: 'warning', description: 'Growth within accounts' },
+          { id: 'risk-pct', name: 'At-risk account %', target: '< 15%', actual: '28%', trend: 'down', status: 'critical', description: 'Churn exposure' },
+        ],
+      },
+    ],
+    ownerQuestion: 'Where are the biggest conversion bottlenecks in our sales pipeline?',
+  },
+  {
     id: 'flow',
     emoji: '🟢',
     title: 'FLOW',
