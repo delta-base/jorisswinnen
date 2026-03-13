@@ -18,10 +18,11 @@ export const PillarPageLayout = ({ children }: PillarPageLayoutProps) => {
   const [chatOpen, setChatOpen] = useState(false);
 
   // Determine current pillar from route
-  const getCurrentPillar = (): 'project' | 'flow' | 'maturity' | 'value' => {
+  const getCurrentPillar = (): 'project' | 'flow' | 'maturity' | 'value' | 'sales' => {
     if (location.pathname.includes('project')) return 'project';
     if (location.pathname.includes('maturity')) return 'maturity';
     if (location.pathname.includes('value')) return 'value';
+    if (location.pathname.includes('sales')) return 'sales';
     return 'flow';
   };
 

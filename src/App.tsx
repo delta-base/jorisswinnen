@@ -22,6 +22,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Navigate to="/project" replace />} />
           <Route path="/project" element={<ProjectPage />} />
+          <Route path="/sales" element={<SalesPage />} />
           <Route path="/flow" element={<FlowPage />} />
           <Route path="/maturity" element={<MaturityPage />} />
           <Route path="/value" element={<ValuePage />} />

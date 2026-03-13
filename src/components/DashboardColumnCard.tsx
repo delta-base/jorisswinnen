@@ -283,7 +283,8 @@ export const DashboardColumnCard = ({ column, allColumns, onAnswerSubmit, fullWi
                     purple: 'project',
                     green: 'flow',
                     blue: 'maturity', 
-                    amber: 'value'
+                    amber: 'value',
+                    rose: 'sales'
                   };
                   const pillar = pillarMap[column.color];
                   sendAnswer(healthScoreQuestions[pillar]);

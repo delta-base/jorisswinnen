@@ -45,6 +45,10 @@ export const KPIRow = ({ kpi, fullWidth = false, pillarColor = 'amber' }: KPIRow
       bg: 'bg-status-amber/15 border-status-amber/30',
       text: 'text-status-amber',
     },
+    rose: {
+      bg: 'bg-status-rose/15 border-status-rose/30',
+      text: 'text-status-rose',
+    },
   };
 
   const rowContent = (

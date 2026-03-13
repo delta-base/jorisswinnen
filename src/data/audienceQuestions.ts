@@ -12,6 +12,7 @@ export const healthScoreQuestions: Record<PillarType, string> = {
   flow: 'How is the FLOW health score calculated? Explain which KPIs contribute and why.',
   maturity: 'How is the MATURITY health score calculated? Explain which KPIs contribute and why.',
   value: 'How is the VALUE health score calculated? Explain which KPIs contribute and why.',
+  sales: 'How is the SALES health score calculated? Explain the BDR, AE, CS, and Funnel Health KPIs.',
 };
 
 export const audienceQuestions: Record<AudienceType, QuestionSet[]> = {
