@@ -32,6 +32,11 @@ const pillarNavConfig: Record<string, { text: string; hover: string; active: str
     hover: 'hover:bg-status-gold/15',
     active: 'bg-status-gold text-black',
   },
+  sales: {
+    text: 'text-status-rose',
+    hover: 'hover:bg-status-rose/15',
+    active: 'bg-status-rose text-white',
+  },
 };
 
 export const Header = ({ lastUpdated, columns }: HeaderProps) => {
