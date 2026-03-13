@@ -2,7 +2,7 @@ import { DashboardColumn } from '@/types/dashboard';
 
 export function formatDashboardContext(
   columns: DashboardColumn[],
-  currentPillar?: 'project' | 'flow' | 'maturity' | 'value'
+  currentPillar?: 'project' | 'flow' | 'maturity' | 'value' | 'sales'
 ): string {
   const lines: string[] = [];
 
