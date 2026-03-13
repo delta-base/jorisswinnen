@@ -5,7 +5,7 @@ export interface WeeklyHighlight {
   type: 'top' | 'watchout';
   kpiId: string;
   kpiName: string;
-  pillar: 'project' | 'flow' | 'maturity' | 'value';
+  pillar: 'project' | 'flow' | 'maturity' | 'value' | 'sales';
   actual: string | number;
   target: string;
   description: string;
