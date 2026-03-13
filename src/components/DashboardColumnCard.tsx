@@ -54,6 +54,15 @@ const colorConfig = {
     qaShadow: 'shadow-[0_4px_20px_-4px_hsl(38_92%_45%_/_0.25)]',
     qaBorder: 'border-status-amber/30',
   },
+  rose: {
+    border: 'border-t-status-rose',
+    headerBg: 'bg-status-rose/10',
+    accent: 'text-status-rose',
+    button: 'bg-status-rose hover:bg-status-rose/90 text-white',
+    qaBg: 'bg-gradient-to-br from-status-rose/15 to-status-rose/5',
+    qaShadow: 'shadow-[0_4px_20px_-4px_hsl(340_65%_50%_/_0.25)]',
+    qaBorder: 'border-status-rose/30',
+  },
 };
 
 export const DashboardColumnCard = ({ column, allColumns, onAnswerSubmit, fullWidth = false }: DashboardColumnCardProps) => {
