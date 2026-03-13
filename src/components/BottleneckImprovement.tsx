@@ -74,6 +74,11 @@ const constraintConfigs: Record<PillarType, ConstraintConfig[]> = {
     { key: 'budgetConstraint', label: '⛔ Budget or cost constraint:', placeholder: 'What financial pressure is affecting delivery?' },
     { key: 'valueLeakage', label: '⛔ Value leakage or missed opportunity:', placeholder: 'Where are we failing to deliver expected value?' },
   ],
+  sales: [
+    { key: 'conversionBlocker', label: '⛔ Biggest conversion blocker:', placeholder: 'Where are deals getting stuck in the pipeline?' },
+    { key: 'churnRisk', label: '⛔ Churn or retention risk:', placeholder: 'What customer segments are at risk?' },
+    { key: 'pipelineGap', label: '⛔ Pipeline coverage gap:', placeholder: 'Where is pipeline insufficient for targets?' },
+  ],
 };
 
 const pillarLabels: Record<PillarType, { emoji: string; name: string }> = {
@@ -81,6 +86,7 @@ const pillarLabels: Record<PillarType, { emoji: string; name: string }> = {
   flow: { emoji: '🟢', name: 'Flow' },
   maturity: { emoji: '🔵', name: 'Maturity' },
   value: { emoji: '🟠', name: 'Value' },
+  sales: { emoji: '💰', name: 'Sales' },
 };
 
 export const BottleneckImprovement = ({ pillar }: BottleneckImprovementProps) => {
