@@ -67,8 +67,8 @@ export function formatDashboardContext(
   return lines.join('\n');
 }
 
-export function getSuggestedQuestions(pillar: 'project' | 'flow' | 'maturity' | 'value'): string[] {
-  const questions = {
+export function getSuggestedQuestions(pillar: 'project' | 'flow' | 'maturity' | 'value' | 'sales'): string[] {
+  const questions: Record<string, string[]> = {
     project: [
       "What is the overall project health status?",
       "Which areas need management attention?",
@@ -92,6 +92,12 @@ export function getSuggestedQuestions(pillar: 'project' | 'flow' | 'maturity' | 
       "What's driving stakeholder satisfaction gaps?",
       "How can we improve SLA compliance?",
       "Where should we focus to maximize value delivery?",
+    ],
+    sales: [
+      "How is our sales pipeline performing?",
+      "Where are the biggest conversion bottlenecks?",
+      "What's driving customer retention gaps?",
+      "How can we improve win rates?",
     ],
   };
 

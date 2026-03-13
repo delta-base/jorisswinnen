@@ -12,7 +12,7 @@ export interface WeeklyHighlight {
 }
 
 interface ScoredKPI extends KPI {
-  pillar: 'project' | 'flow' | 'maturity' | 'value';
+  pillar: 'project' | 'flow' | 'maturity' | 'value' | 'sales';
   score: number;
 }
 
