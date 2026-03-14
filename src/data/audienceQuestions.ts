@@ -110,9 +110,57 @@ export const audienceQuestions: Record<AudienceType, QuestionSet[]> = {
       ],
     },
   ],
+  enablement: [
+    {
+      title: 'Business Value & Outcomes',
+      questions: [
+        'How directly are improvements in ramp time and rep confidence translating into revenue growth or win rates?',
+        'Which content and playbook usage patterns correlate most strongly with sales cycle efficiency?',
+        'Where along the sales motion (prospecting → qualification → closing) do we see the biggest value leakage?',
+        'Are enablement efforts reducing time‑to‑first‑deal and driving consistent attainment across cohorts?',
+      ],
+    },
+    {
+      title: 'Stakeholders & Confidence',
+      questions: [
+        'Do sales leaders and frontline managers trust the reported enablement impact metrics (e.g., ramp time, confidence scores)?',
+        'Which stakeholder groups—sales, marketing, or product—show declining confidence in enablement outcomes, and what\'s driving that?',
+        'How clearly are sellers linking enablement initiatives to their individual success or quota performance?',
+        'What evidence would strengthen executive and field confidence in enablement ROI this quarter?',
+      ],
+    },
+    {
+      title: 'Performance & Risk',
+      questions: [
+        'Where does lagging content or playbook adoption signal rep performance risk?',
+        'Which territories or roles show persistent underperformance despite enablement investments?',
+        'Are shifts in ramp‑time or usage metrics signaling future pipeline or forecast risk?',
+        'What systemic performance barriers (tools, processes, training gaps) are slowing motion through the funnel?',
+      ],
+    },
+    {
+      title: 'Investment & Prioritization',
+      questions: [
+        'Are we over‑ or under‑investing in areas that most influence ramp time and confidence uplift?',
+        'Which enablement programs deliver measurable impact on conversion rates or deal velocity, and merit acceleration?',
+        'Where is content production or training effort misaligned with actual usage or field adoption?',
+        'What trade‑offs should we make to balance faster onboarding vs. deeper mastery across the sales cycle?',
+      ],
+    },
+    {
+      title: 'Direction & Accountability',
+      questions: [
+        'What executive decisions will most shorten rep ramp time in the next quarter?',
+        'Where is ownership unclear between enablement, sales ops, and marketing in improving confidence and adoption KPIs?',
+        'What interventions are in place to validate whether reduced ramp time is sustainable over multiple cohorts?',
+        'How will we know that behavior change (not just compliance metrics) is taking root across the revenue organization?',
+      ],
+    },
+  ],
 };
 
 export const audienceLabels: Record<AudienceType, string> = {
   executive: 'Executives',
   delivery: 'Delivery Teams',
+  enablement: 'Enablement Manager',
 };

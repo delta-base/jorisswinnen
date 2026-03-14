@@ -162,6 +162,12 @@ export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawer
                         <span>{audienceLabels.delivery}</span>
                       </div>
                     </SelectItem>
+                    <SelectItem value="enablement">
+                      <div className="flex items-center gap-2">
+                        <GraduationCap className="h-4 w-4" />
+                        <span>{audienceLabels.enablement}</span>
+                      </div>
+                    </SelectItem>
                   </SelectContent>
                 </Select>
 
