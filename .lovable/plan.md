@@ -1,64 +1,150 @@
 
 
-# Update Sales Data Points by 35%
+# Fix PDF Export - Temporarily Show Hidden Sections
 
-## Overview
+## Problem Identified
 
-Update all numeric `actual` values in the SALES pillar (BDR Metrics, AE Metrics, CS Metrics, and Funnel Health sections) by 35% to reflect improved performance targets.
+The `data-[state=inactive]:hidden` Tailwind class applies `display: none` to inactive tabs. Even with `forceMount`, html2canvas may skip elements with `display: none` because they have zero dimensions in the DOM.
 
-## Data Changes
+## Solution
 
-### BDR Metrics (all actuals +35%)
-| KPI | Old Actual | New Actual (×1.35) |
-|-----|-----------|-------------------|
-| Outbound sequences/week | 20 | 27 |
-| Response rate | 5% | 6.8% |
-| Meetings booked/week | 3 | 4 |
-| Show rate | 55% | 74% |
-| AE qualification rate | 20% | 27% |
-| Pipeline contribution | 3x | 4x |
+Temporarily remove the hidden state from all sections before capturing, then restore it after PDF generation. This is done by:
 
-### AE Metrics (all actuals +35%)
-| KPI | Old Actual | New Actual (×1.35) |
-|-----|-----------|-------------------|
-| Discovery → Demo | 40% | 54% |
-| Demo → Trial | 25% | 34% |
-| Trial → Close | 15% | 20% |
-| Sales cycle (days) | 75d | 101d |
-| Avg ACV | €10K | €13.5K |
-| Win rate vs Snyk | 35% | 47% |
-| Win rate vs Checkmarx | 45% | 61% |
+1. Adding a wrapper div with a special class during export
+2. Using CSS to override the hidden state during export
 
-### CS Metrics (all actuals +35%)
-| KPI | Old Actual | New Actual (×1.35) |
-|-----|-----------|-------------------|
-| Time to first scan | 60min | 81min |
-| Time to first finding | 18d | 24d |
-| NRR | 80% | 108% |
-| GRR | 70% | 95% |
-| QBR completion rate | 60% | 81% |
-| Champion login frequency | Monthly | Monthly (text unchanged) |
-| CSAT / NPS | 15 | 20 |
+---
 
-### Funnel Health (all actuals +35%)
-| KPI | Old Actual | New Actual (×1.35) |
-|-----|-----------|-------------------|
-| ICP fit % | 62% | 84% |
-| Champion identified % | 45% | 61% |
-| Expansion opportunity % | 18% | 24% |
-| At-risk account % | 28% | 38% |
+## Implementation
 
-## Implementation Notes
+### File: `src/components/PerformanceReview/PerformanceReview.tsx`
 
-- Numeric values are multiplied by 1.35 (35% increase)
-- Percentage strings formatted with one decimal place where needed
-- Monetary values formatted with K suffix
-- Text values like "3x" and "Monthly" handled appropriately
-- Status fields recalculated based on new actuals vs targets
+**Change 1**: Add a state for export mode and apply a wrapper class
+
+```typescript
+const [isExporting, setIsExporting] = useState(false);
+
+// Wrapper gets a class during export
+<div className={isExporting ? 'pdf-export-mode' : ''}>
+  {/* Tabs content */}
+</div>
+```
+
+**Change 2**: Update the export function to use visibility override
+
+```typescript
+const handleExportAllToPdf = async () => {
+  setIsExporting(true);
+  
+  // Wait for React to re-render with all sections visible
+  await new Promise(resolve => setTimeout(resolve, 100));
+  
+  try {
+    const sections: HTMLElement[] = [];
+    
+    if (selfAssessmentRef.current) sections.push(selfAssessmentRef.current);
+    if (managerAssessmentRef.current) sections.push(managerAssessmentRef.current);
+    if (comparisonRef.current) sections.push(comparisonRef.current);
+    if (developmentRef.current) sections.push(developmentRef.current);
+
+    console.log('Sections to export:', sections.length); // Debug log
+
+    if (sections.length === 0) {
+      toast.error('No content to export');
+      return;
+    }
+
+    const filename = `Performance-Review-${reviewData.role || 'PM'}-${new Date().toISOString().split('T')[0]}`;
+    await exportMultiSectionPdf(sections, filename, headerRef.current);
+    toast.success('All reports downloaded successfully');
+  } catch (error) {
+    toast.error('Failed to generate PDF');
+    console.error('PDF Export Error:', error);
+  } finally {
+    setIsExporting(false);
+  }
+};
+```
+
+**Change 3**: Add CSS override for export mode in TabsContent styling
+
+Replace the hidden class approach with a more html2canvas-friendly one using `visibility` and `position: absolute`:
+
+```typescript
+<TabsContent 
+  value="self-assessment" 
+  forceMount 
+  className={`${isExporting ? '' : 'data-[state=inactive]:hidden'}`}
+>
+```
+
+Or better: render all sections unconditionally during export by changing the structure.
+
+---
+
+## Alternative (More Reliable) Solution
+
+Instead of relying on `forceMount` with hidden classes, render all sections in a **separate hidden container** specifically for PDF export:
+
+### New Structure:
+
+```typescript
+{/* Visible Tabs - normal user interaction */}
+<Tabs defaultValue="self-assessment">
+  <TabsList>...</TabsList>
+  <TabsContent value="self-assessment">
+    <SelfAssessmentStage ... />
+  </TabsContent>
+  {/* ... other tabs */}
+</Tabs>
+
+{/* Hidden PDF Export Container - always rendered, hidden from view */}
+<div 
+  className="fixed -left-[9999px] top-0 w-[210mm] bg-white"
+  aria-hidden="true"
+>
+  <div ref={headerRef}>...</div>
+  <div ref={selfAssessmentRef}>
+    <SelfAssessmentStage data={reviewData.selfAssessment} onChange={() => {}} />
+  </div>
+  <div ref={managerAssessmentRef}>
+    <ManagerAssessmentStage data={reviewData.managerAssessment} onChange={() => {}} />
+  </div>
+  <div ref={comparisonRef}>
+    <ComparisonStage ... />
+  </div>
+  <div ref={developmentRef}>
+    <DevelopmentActionsStage ... />
+  </div>
+</div>
+```
+
+This approach:
+- Keeps the interactive tabs working normally
+- Creates a separate off-screen container for PDF capture
+- Guarantees all 4 sections are always in the DOM and visible to html2canvas
+- Uses `position: fixed` with negative left position to hide from view
+
+---
 
 ## Files to Modify
 
-| File | Action |
+| File | Change |
 |------|--------|
-| `src/data/dashboardData.ts` | Update all 24 Sales KPI actual values |
+| `src/components/PerformanceReview/PerformanceReview.tsx` | Add off-screen PDF container with all 4 sections |
+
+---
+
+## Expected Result
+
+After this fix:
+- The "Download All Reports" button will reliably capture all 4 stages
+- The PDF will contain:
+  1. Header section
+  2. Self-Assessment (full table)
+  3. Manager Assessment (full table)
+  4. Comparison & Gaps (with gap indicators)
+  5. Development Actions (with progress bars)
+- Each section paginated properly with high clarity (scale: 2)
+- No footer included
 
