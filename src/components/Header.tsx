@@ -90,7 +90,7 @@ export const Header = ({ lastUpdated, columns }: HeaderProps) => {
             </div>
             <div>
               <h1 className="text-lg font-bold text-foreground">LivePulse</h1>
-              <p className="text-xs text-muted-foreground">Project Coordination Cockpit</p>
+              <p className="text-xs text-muted-foreground">Focus on Compound Alignment</p>
             </div>
           </div>
 
