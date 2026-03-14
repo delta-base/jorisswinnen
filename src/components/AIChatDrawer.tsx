@@ -141,6 +141,8 @@ export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawer
                     <div className="flex items-center gap-2">
                       {audience === 'executive' ? (
                         <Briefcase className="h-4 w-4" />
+                      ) : audience === 'enablement' ? (
+                        <GraduationCap className="h-4 w-4" />
                       ) : (
                         <Users className="h-4 w-4" />
                       )}
