@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Send, X, Loader2, Trash2, Sparkles, Briefcase, Users, HelpCircle } from 'lucide-react';
+import { Send, X, Loader2, Trash2, Sparkles, Briefcase, Users, HelpCircle, GraduationCap } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
