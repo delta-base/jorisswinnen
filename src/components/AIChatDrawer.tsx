@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Send, X, Loader2, Trash2, Sparkles, Briefcase, Users, HelpCircle } from 'lucide-react';
+import { Send, X, Loader2, Trash2, Sparkles, Briefcase, Users, HelpCircle, GraduationCap } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -141,6 +141,8 @@ export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawer
                     <div className="flex items-center gap-2">
                       {audience === 'executive' ? (
                         <Briefcase className="h-4 w-4" />
+                      ) : audience === 'enablement' ? (
+                        <GraduationCap className="h-4 w-4" />
                       ) : (
                         <Users className="h-4 w-4" />
                       )}
@@ -158,6 +160,12 @@ export const AIChatDrawer = ({ open, onOpenChange, currentPillar }: AIChatDrawer
                       <div className="flex items-center gap-2">
                         <Users className="h-4 w-4" />
                         <span>{audienceLabels.delivery}</span>
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="enablement">
+                      <div className="flex items-center gap-2">
+                        <GraduationCap className="h-4 w-4" />
+                        <span>{audienceLabels.enablement}</span>
                       </div>
                     </SelectItem>
                   </SelectContent>
