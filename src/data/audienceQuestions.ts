@@ -1,4 +1,4 @@
-export type AudienceType = 'executive' | 'delivery';
+export type AudienceType = 'executive' | 'delivery' | 'enablement';
 export type PillarType = 'project' | 'flow' | 'maturity' | 'value' | 'sales';
 
 export interface QuestionSet {
