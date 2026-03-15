@@ -48,8 +48,8 @@ export const PillarPageLayout = ({ children }: PillarPageLayoutProps) => {
         <CelebrationGrid />
 
         {/* Footer Logo */}
-        <div className="text-center py-4">
-          <img src={logoJS} alt="Joris Swinnen" className="h-12 mx-auto opacity-60" />
+        <div className="text-center py-4 bg-white rounded-lg">
+          <img src={logoJS} alt="Joris Swinnen" className="h-24 mx-auto opacity-60" />
         </div>
       </main>
 
