@@ -5,6 +5,7 @@ import { Header } from '@/components/Header';
 import { WeeklyHighlights } from '@/components/WeeklyHighlights';
 import { DashboardColumnCard } from '@/components/DashboardColumnCard';
 import { BottleneckImprovement } from '@/components/BottleneckImprovement';
+import { CelebrationGrid } from '@/components/CelebrationGrid';
 import { format } from 'date-fns';
 
 const Index = () => {
@@ -40,6 +41,9 @@ const Index = () => {
 
         {/* Bottleneck & Improvement Zone */}
         <BottleneckImprovement />
+
+        {/* Celebration Grid */}
+        <CelebrationGrid />
 
         {/* Footer Note */}
         <div className="text-center py-4">

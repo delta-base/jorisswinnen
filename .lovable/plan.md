@@ -1,35 +1,150 @@
 
 
-# Add Celebration Grid Section to Bottom of Every Page
+# Fix PDF Export - Temporarily Show Hidden Sections
 
-## Overview
+## Problem Identified
 
-Convert the uploaded HTML Celebration Grid (an interactive SVG-based grid with hover reveals and click-to-reflect modals) into a React component, and place it at the bottom of every page — just above the footer note in `PillarPageLayout` and in `Index.tsx`.
+The `data-[state=inactive]:hidden` Tailwind class applies `display: none` to inactive tabs. Even with `forceMount`, html2canvas may skip elements with `display: none` because they have zero dimensions in the DOM.
 
-## New Component: `src/components/CelebrationGrid.tsx`
+## Solution
 
-A self-contained React component that ports the uploaded HTML:
-- SVG grid with 3 columns (Mistakes, Experiments, Practices) and diagonal success/failure zones
-- Hover effects showing labels (CSS-driven, using Tailwind + inline styles)
-- Click opens a modal (using existing shadcn Dialog) with Failure/Success textareas
-- Local state for notes (per-column, in-memory)
-- Learning bar SVG at the bottom
-- Styled to match the existing app theme (card border, rounded corners) while preserving the grid's distinctive visual identity (Bebas Neue headings, color scheme)
+Temporarily remove the hidden state from all sections before capturing, then restore it after PDF generation. This is done by:
 
-## Integration Points
+1. Adding a wrapper div with a special class during export
+2. Using CSS to override the hidden state during export
+
+---
+
+## Implementation
+
+### File: `src/components/PerformanceReview/PerformanceReview.tsx`
+
+**Change 1**: Add a state for export mode and apply a wrapper class
+
+```typescript
+const [isExporting, setIsExporting] = useState(false);
+
+// Wrapper gets a class during export
+<div className={isExporting ? 'pdf-export-mode' : ''}>
+  {/* Tabs content */}
+</div>
+```
+
+**Change 2**: Update the export function to use visibility override
+
+```typescript
+const handleExportAllToPdf = async () => {
+  setIsExporting(true);
+  
+  // Wait for React to re-render with all sections visible
+  await new Promise(resolve => setTimeout(resolve, 100));
+  
+  try {
+    const sections: HTMLElement[] = [];
+    
+    if (selfAssessmentRef.current) sections.push(selfAssessmentRef.current);
+    if (managerAssessmentRef.current) sections.push(managerAssessmentRef.current);
+    if (comparisonRef.current) sections.push(comparisonRef.current);
+    if (developmentRef.current) sections.push(developmentRef.current);
+
+    console.log('Sections to export:', sections.length); // Debug log
+
+    if (sections.length === 0) {
+      toast.error('No content to export');
+      return;
+    }
+
+    const filename = `Performance-Review-${reviewData.role || 'PM'}-${new Date().toISOString().split('T')[0]}`;
+    await exportMultiSectionPdf(sections, filename, headerRef.current);
+    toast.success('All reports downloaded successfully');
+  } catch (error) {
+    toast.error('Failed to generate PDF');
+    console.error('PDF Export Error:', error);
+  } finally {
+    setIsExporting(false);
+  }
+};
+```
+
+**Change 3**: Add CSS override for export mode in TabsContent styling
+
+Replace the hidden class approach with a more html2canvas-friendly one using `visibility` and `position: absolute`:
+
+```typescript
+<TabsContent 
+  value="self-assessment" 
+  forceMount 
+  className={`${isExporting ? '' : 'data-[state=inactive]:hidden'}`}
+>
+```
+
+Or better: render all sections unconditionally during export by changing the structure.
+
+---
+
+## Alternative (More Reliable) Solution
+
+Instead of relying on `forceMount` with hidden classes, render all sections in a **separate hidden container** specifically for PDF export:
+
+### New Structure:
+
+```typescript
+{/* Visible Tabs - normal user interaction */}
+<Tabs defaultValue="self-assessment">
+  <TabsList>...</TabsList>
+  <TabsContent value="self-assessment">
+    <SelfAssessmentStage ... />
+  </TabsContent>
+  {/* ... other tabs */}
+</Tabs>
+
+{/* Hidden PDF Export Container - always rendered, hidden from view */}
+<div 
+  className="fixed -left-[9999px] top-0 w-[210mm] bg-white"
+  aria-hidden="true"
+>
+  <div ref={headerRef}>...</div>
+  <div ref={selfAssessmentRef}>
+    <SelfAssessmentStage data={reviewData.selfAssessment} onChange={() => {}} />
+  </div>
+  <div ref={managerAssessmentRef}>
+    <ManagerAssessmentStage data={reviewData.managerAssessment} onChange={() => {}} />
+  </div>
+  <div ref={comparisonRef}>
+    <ComparisonStage ... />
+  </div>
+  <div ref={developmentRef}>
+    <DevelopmentActionsStage ... />
+  </div>
+</div>
+```
+
+This approach:
+- Keeps the interactive tabs working normally
+- Creates a separate off-screen container for PDF capture
+- Guarantees all 4 sections are always in the DOM and visible to html2canvas
+- Uses `position: fixed` with negative left position to hide from view
+
+---
+
+## Files to Modify
 
 | File | Change |
 |------|--------|
-| `src/components/CelebrationGrid.tsx` | New component — full port of the HTML |
-| `src/components/PillarPageLayout.tsx` | Import and render `<CelebrationGrid />` after `<BottleneckImprovement />`, before footer |
-| `src/pages/Index.tsx` | Import and render `<CelebrationGrid />` after `<BottleneckImprovement />`, before footer |
+| `src/components/PerformanceReview/PerformanceReview.tsx` | Add off-screen PDF container with all 4 sections |
 
-## Technical Approach
+---
 
-- SVG markup inlined in JSX
-- Hover effects via CSS classes (same `.col-g` pattern, scoped with Tailwind or CSS module)
-- Modal uses shadcn `Dialog` with two `Textarea` fields and Save/Close buttons
-- Column data array defines labels, titles, colors per column
-- Notes stored in `useState<Record<number, {failure: string; success: string}>>`
-- Fonts: Bebas Neue already importable via Google Fonts (add to index.css if not present)
+## Expected Result
+
+After this fix:
+- The "Download All Reports" button will reliably capture all 4 stages
+- The PDF will contain:
+  1. Header section
+  2. Self-Assessment (full table)
+  3. Manager Assessment (full table)
+  4. Comparison & Gaps (with gap indicators)
+  5. Development Actions (with progress bars)
+- Each section paginated properly with high clarity (scale: 2)
+- No footer included
 
