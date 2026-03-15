@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import logoJS from '@/assets/logo-JS.png';
 import { toast } from 'sonner';
 import { dashboardData } from '@/data/dashboardData';
 import { Header } from '@/components/Header';
