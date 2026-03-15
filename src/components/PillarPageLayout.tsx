@@ -47,11 +47,9 @@ export const PillarPageLayout = ({ children }: PillarPageLayoutProps) => {
         {/* Celebration Grid */}
         <CelebrationGrid />
 
-        {/* Footer Note */}
+        {/* Footer Logo */}
         <div className="text-center py-4">
-          <p className="text-xs text-muted-foreground">
-            ✓ Visual & simple · ✓ Flow-first (Lean/TOC) · ✓ Capability-building · ✓ Exec-readable in 2 min
-          </p>
+          <img src={logoJS} alt="Joris Swinnen" className="h-12 mx-auto opacity-60" />
         </div>
       </main>
 
