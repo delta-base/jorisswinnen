@@ -5,6 +5,7 @@ import { Header } from '@/components/Header';
 import { WeeklyHighlights } from '@/components/WeeklyHighlights';
 import { DashboardColumnCard } from '@/components/DashboardColumnCard';
 import { BottleneckImprovement } from '@/components/BottleneckImprovement';
+import { CelebrationGrid } from '@/components/CelebrationGrid';
 import { format } from 'date-fns';
 
 const Index = () => {
