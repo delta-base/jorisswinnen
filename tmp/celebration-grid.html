@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Celebration Grid</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background:#f9f8f5;font-family:'DM Sans',sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 12px}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,5vw,3.2rem);
+  letter-spacing:.08em;color:#111;margin-bottom:14px;text-align:center}
+.shell{width:100%;max-width:1838px}
+
+/*
+  STRUCTURE:
+  Row 1: [empty] [empty] [BEHAVIOR bar] [empty]
+  Row 2: [empty] [empty] [col headers]  [empty]
+  Row 3: [OUTCOME bar] [FAILURE] [SVG grid] [SUCCESS]
+  Row 4: [empty] [empty] [learning bar] [empty]
+
+  OUTCOME bar only spans row 3 (just the SVG grid).
+  FAILURE/SUCCESS labels span row 3, vertically centered
+  but we push them lower to ~60% with padding.
+*/
+.outer{
+  display:grid;
+  grid-template-columns: 42px 34px 1fr 34px;
+  grid-template-rows: auto auto 1fr auto;
+  gap:0;
+}
+
+/* Row 1: behavior bar spans cols 3 only */
+.behavior-bar{
+  grid-column:3;grid-row:1;
+  border:3px solid #111;background:#fff;text-align:center;
+  padding:10px 0;margin-bottom:10px;
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(.95rem,2.4vw,1.35rem);
+  letter-spacing:.2em;color:#111;
+}
+
+/* Row 2: col headers spans col 3 */
+.col-heads{
+  grid-column:3;grid-row:2;
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  margin-bottom:6px;
+}
+.col-head{text-align:center;font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(.78rem,2vw,1.05rem);letter-spacing:.14em;color:#111}
+
+/* Row 3 col 1: OUTCOME bar — spans ONLY the SVG row */
+.outcome-bar{
+  grid-column:1;grid-row:3;
+  border:3px solid #111;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  writing-mode:vertical-rl;transform:rotate(180deg);
+  font-family:'Bebas Neue',sans-serif;font-size:clamp(.95rem,2.4vw,1.35rem);
+  letter-spacing:.2em;color:#111;font-weight:900;
+  margin-right:0;
+}
+
+/* Row 3 col 2: FAILURE label — lower half */
+.left-label{
+  grid-column:2;grid-row:3;
+  display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:32%;
+}
+.left-label span{
+  writing-mode:vertical-rl;transform:rotate(180deg);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(.72rem,1.6vw,.92rem);
+  letter-spacing:.2em;color:#111;font-weight:700;
+}
+
+/* Row 3 col 3: SVG grid */
+.svg-wrap{grid-column:3;grid-row:3;width:100%}
+.svg-wrap svg{width:100%;height:auto;display:block}
+
+/* Row 3 col 4: SUCCESS label — vertically centered */
+.right-label{
+  grid-column:4;grid-row:3;
+  display:flex;align-items:center;justify-content:center;
+}
+.right-label span{
+  writing-mode:vertical-rl;transform:rotate(180deg);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(.72rem,1.6vw,.92rem);
+  letter-spacing:.2em;color:#111;font-weight:700;
+}
+
+/* Row 4 col 3: learning bar */
+.learn-wrap{grid-column:3;grid-row:4;width:100%;margin-top:7px}
+.learn-wrap svg{width:100%;height:auto;display:block}
+
+/* hover */
+.col-g{cursor:pointer}
+.col-g .base{fill:#fff;transition:fill .3s}
+.col-g .trap-s{opacity:0;transition:opacity .32s}
+.col-g .trap-f{opacity:0;transition:opacity .32s}
+.col-g .lbl{opacity:0;transition:opacity .25s;pointer-events:none}
+.col-g:hover .base{fill:transparent}
+.col-g:hover .trap-s,.col-g:hover .trap-f{opacity:1}
+.col-g:hover .lbl{opacity:1}
+
+/* modal */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(5px);
+  display:flex;align-items:center;justify-content:center;z-index:400;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.backdrop.on{opacity:1;pointer-events:all}
+.modal{background:#fff;border:2.5px solid #111;border-radius:8px;
+  width:min(540px,94vw);padding:26px 26px 20px;overflow:hidden;position:relative;
+  transform:translateY(14px) scale(.97);transition:transform .26s cubic-bezier(.34,1.56,.64,1)}
+.backdrop.on .modal{transform:none}
+.m-bar{position:absolute;top:0;left:0;right:0;height:5px}
+.m-tag{display:inline-block;font-family:'Bebas Neue',sans-serif;font-size:.68rem;
+  letter-spacing:.14em;padding:3px 9px;border-radius:2px;color:#fff;margin:5px 0 8px}
+.modal h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.1rem,3.2vw,1.6rem);
+  letter-spacing:.05em;color:#111;margin-bottom:14px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:4px}
+.field-block{}
+.field-block label{
+  display:flex;align-items:center;gap:6px;
+  font-weight:700;font-size:.73rem;letter-spacing:.09em;
+  text-transform:uppercase;color:#fff;
+  padding:5px 10px;border-radius:4px 4px 0 0;margin-bottom:0;}
+.field-block label.fail-lbl{background:#d63b38}
+.field-block label.succ-lbl{background:#2eb89e}
+.field-block textarea{
+  width:100%;min-height:110px;
+  border:2px solid #ccc;border-top:none;
+  border-radius:0 0 4px 4px;
+  padding:8px 10px;font-family:'DM Sans',sans-serif;font-size:.85rem;
+  resize:vertical;outline:none;color:#111;transition:border-color .18s}
+.field-block textarea:focus{border-color:#111}
+.mfoot{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
+.btn{font-family:'DM Sans',sans-serif;font-weight:700;font-size:.82rem;
+  padding:8px 18px;border:2px solid #111;border-radius:4px;cursor:pointer;transition:background .14s,color .14s}
+.btn-g{background:#fff;color:#111}.btn-g:hover{background:#111;color:#fff}
+.btn-s{color:#fff;border-color:transparent}.btn-s:hover{filter:brightness(1.12)}
+.hint{font-size:.7rem;color:#aaa;letter-spacing:.06em;margin-top:9px;text-align:center}
+</style>
+</head>
+<body>
+<div class="shell">
+  <h1>Celebration Grid</h1>
+
+  <div class="outer">
+
+    <!-- Row 1: BEHAVIOR bar -->
+    <div class="behavior-bar">BEHAVIOR</div>
+
+    <!-- Row 2: Column headers -->
+    <div class="col-heads">
+      <div class="col-head">MISTAKES</div>
+      <div class="col-head">EXPERIMENTS</div>
+      <div class="col-head">PRACTICES</div>
+    </div>
+
+    <!-- Row 3: OUTCOME bar (left, grid-row 3 only) -->
+    <div class="outcome-bar">OUTCOME</div>
+
+    <!-- Row 3: FAILURE label (lower half of left margin) -->
+    <div class="left-label"><span>FAILURE</span></div>
+
+    <!-- Row 3: SVG GRID -->
+    <div class="svg-wrap">
+      <!--
+      ViewBox 600×480
+      Two parallel diagonal lines (band) sweep top-left → bottom-right:
+        Line A (upper edge): (0,100)→(600,360)   Δy=260 over 600px
+        Line B (lower edge): (0,160)→(600,420)   same slope, 60px below A
+
+      Interpolated at column boundaries:
+        x=200: A=187≈185,  B=247≈245
+        x=400: A=273≈270,  B=333≈330
+
+      Trapezoids per column:
+        MISTAKES  (0–200):   SUCCESS gray (0,0)(200,0)(200,185)(0,100)
+                             BAND white   (0,100)(200,185)(200,245)(0,160)
+                             FAILURE red  (0,160)(200,245)(200,480)(0,480)
+        EXPERIMENTS(200–400):SUCCESS teal (200,0)(400,0)(400,270)(200,185)
+                             BAND white   (200,185)(400,270)(400,330)(200,245)
+                             FAILURE teal2(200,245)(400,330)(400,480)(200,480)
+        PRACTICES (400–600): SUCCESS teal (400,0)(600,0)(600,360)(400,270)
+                             BAND white   (400,270)(600,360)(600,420)(400,330)
+                             FAILURE gray (400,330)(600,420)(600,480)(400,480)
+
+      White band: polygon fills white between the two lines.
+      Two thin black lines (stroke 2.5) mark each edge — always visible in resting state.
+      -->
+      <svg viewBox="0 0 600 480" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- ── COL 1: MISTAKES ── -->
+        <g class="col-g" data-idx="0">
+          <polygon class="base"      points="0,0 200,0 200,480 0,480"/>
+          <polygon class="trap-s"    points="0,0 200,0 200,185 0,100"         fill="#8ea4a6"/>
+          <polygon class="trap-f"    points="0,160 200,245 200,480 0,480"     fill="#d63b38"/>
+          <!-- narrow white band: single center line with 8px white stroke, flanked by 1px black lines -->
+          <!-- center of band = midpoint between A(0,100→200,185) and B(0,160→200,245) = (0,130→200,215) -->
+          <line x1="0" y1="130" x2="200" y2="215" stroke="#fff" stroke-width="8"/>
+          <!-- thin black edge lines always visible -->
+          <line x1="0" y1="100" x2="200" y2="185" stroke="#111" stroke-width="1.5"/>
+          <line x1="0" y1="160" x2="200" y2="245" stroke="#111" stroke-width="1.5"/>
+          <!-- SUCCESS label: centered in gray trapezoid (0,0)(200,0)(200,185)(0,100)
+               centroid ≈ x=100, y=71 — nudge right since shape widens right -->
+          <g class="lbl">
+            <text font-family="'DM Sans',sans-serif" font-weight="700" font-size="13.5"
+                  fill="#fff" text-anchor="middle" x="120" y="56">You lucky bastard!</text>
+          </g>
+          <!-- FAILURE label: centered in red trapezoid (0,160)(200,245)(200,480)(0,480)
+               centroid ≈ x=100, y=341 -->
+          <g class="lbl">
+            <text font-family="'DM Sans',sans-serif" font-weight="700" font-size="14.5"
+                  fill="#fff" text-anchor="middle">
+              <tspan x="100" y="318">WTF, dude!</tspan>
+              <tspan x="100" dy="22">You screwed up!</tspan>
+              <tspan x="100" dy="22">Where's your brain?</tspan>
+            </text>
+          </g>
+        </g>
+
+        <!-- ── COL 2: EXPERIMENTS ── -->
+        <g class="col-g" data-idx="1">
+          <polygon class="base"      points="200,0 400,0 400,480 200,480"/>
+          <polygon class="trap-s"    points="200,0 400,0 400,270 200,185"     fill="#2eb89e"/>
+          <polygon class="trap-f"    points="200,245 400,330 400,480 200,480" fill="#259e87"/>
+          <line x1="200" y1="215" x2="400" y2="300" stroke="#fff" stroke-width="8"/>
+          <line x1="200" y1="185" x2="400" y2="270" stroke="#111" stroke-width="1.5"/>
+          <line x1="200" y1="245" x2="400" y2="330" stroke="#111" stroke-width="1.5"/>
+          <!-- SUCCESS: centroid of (200,0)(400,0)(400,270)(200,185) ≈ x=300, y=114 -->
+          <g class="lbl">
+            <text font-family="'DM Sans',sans-serif" font-weight="700" font-size="14.5"
+                  fill="#fff" text-anchor="middle">
+              <tspan x="300" y="85">Yay! You exceeded</tspan>
+              <tspan x="300" dy="22">AND you learned!</tspan>
+            </text>
+          </g>
+          <!-- FAILURE: centroid of (200,245)(400,330)(400,480)(200,480) ≈ x=300, y=384 -->
+          <g class="lbl">
+            <text font-family="'DM Sans',sans-serif" font-weight="700" font-size="14.5"
+                  fill="#fff" text-anchor="middle">
+              <tspan x="300" y="402">Ok, you failed</tspan>
+              <tspan x="300" dy="22">BUT you learned!</tspan>
+            </text>
+          </g>
+        </g>
+
+        <!-- ── COL 3: PRACTICES ── -->
+        <g class="col-g" data-idx="2">
+          <polygon class="base"      points="400,0 600,0 600,480 400,480"/>
+          <polygon class="trap-s"    points="400,0 600,0 600,360 400,270"     fill="#2eb89e"/>
+          <polygon class="trap-f"    points="400,330 600,420 600,480 400,480" fill="#8ea4a6"/>
+          <line x1="400" y1="300" x2="600" y2="390" stroke="#fff" stroke-width="8"/>
+          <line x1="400" y1="270" x2="600" y2="360" stroke="#111" stroke-width="1.5"/>
+          <line x1="400" y1="330" x2="600" y2="420" stroke="#111" stroke-width="1.5"/>
+          <!-- SUCCESS: centroid of (400,0)(600,0)(600,360)(400,270) ≈ x=500, y=158 -->
+          <g class="lbl">
+            <text font-family="'DM Sans',sans-serif" font-weight="700" font-size="14.5"
+                  fill="#fff" text-anchor="middle">
+              <tspan x="500" y="116">Yay! You exceeded</tspan>
+              <tspan x="500" dy="22">by doing the</tspan>
+              <tspan x="500" dy="22">right things!</tspan>
+            </text>
+          </g>
+          <!-- FAILURE: centroid of (400,330)(600,420)(600,480)(400,480) ≈ x=500, y=428 -->
+          <g class="lbl">
+            <text font-family="'DM Sans',sans-serif" font-weight="700" font-size="13"
+                  fill="#fff" text-anchor="middle">
+              <tspan x="510" y="458">Argh, bad luck!</tspan>
+            </text>
+          </g>
+        </g>
+
+        <!-- OUTER BORDER + COLUMN DIVIDERS (on top) -->
+        <rect x="1.5" y="1.5" width="597" height="477" fill="none" stroke="#111" stroke-width="3"/>
+        <line x1="200" y1="0"   x2="200" y2="480" stroke="#111" stroke-width="3"/>
+        <line x1="400" y1="0"   x2="400" y2="480" stroke="#111" stroke-width="3"/>
+
+      </svg>
+    </div>
+
+    <!-- Row 3: SUCCESS label (lower half of right margin) -->
+    <div class="right-label"><span>SUCCESS</span></div>
+
+    <!-- Row 4: LEARNING BAR — yellow inverted triangle, gray corner triangles -->
+    <div class="learn-wrap">
+      <svg viewBox="0 0 600 90" xmlns="http://www.w3.org/2000/svg">
+        <!-- Overall bounding rect -->
+        <rect x="1.5" y="1.5" width="597" height="87" fill="#e0e0da" stroke="#111" stroke-width="2.5"/>
+        <!-- Yellow inverted triangle: top-left to top-right, pointing down to bottom-center -->
+        <polygon points="120,2 480,2 300,88" fill="#f5a623" stroke="#111" stroke-width="2"/>
+        <!-- "Learning" text centered in yellow triangle -->
+        <text x="300" y="42" text-anchor="middle" dominant-baseline="middle"
+              font-family="'DM Sans',sans-serif" font-weight="700" font-size="28" fill="#111">Learning</text>
+        <!-- "No learning" left -->
+        <text x="60" y="74" text-anchor="middle" dominant-baseline="middle"
+              font-family="'DM Sans',sans-serif" font-weight="400" font-size="20" fill="#555">No learning</text>
+        <!-- "No learning" right -->
+        <text x="540" y="74" text-anchor="middle" dominant-baseline="middle"
+              font-family="'DM Sans',sans-serif" font-weight="400" font-size="20" fill="#555">No learning</text>
+      </svg>
+    </div>
+
+  </div><!-- /outer -->
+  <p class="hint">Hover to reveal · Click to reflect</p>
+</div>
+
+<!-- MODAL -->
+<div class="backdrop" id="backdrop">
+  <div class="modal">
+    <div class="m-bar" id="mBar"></div>
+    <div class="m-tag" id="mTag"></div>
+    <h2 id="mTitle"></h2>
+    <div class="field-row">
+      <div class="field-block">
+        <label class="fail-lbl" for="mFailure">&#9679; Failure</label>
+        <textarea id="mFailure" placeholder="What went wrong? What mistake was made? What would you do differently?"></textarea>
+      </div>
+      <div class="field-block">
+        <label class="succ-lbl" for="mSuccess">&#9679; Success</label>
+        <textarea id="mSuccess" placeholder="What worked well? What did you learn? What exceeded expectations?"></textarea>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-g" id="closeBtn">Close</button>
+      <button class="btn btn-s" id="saveBtn">Save Notes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA=[
+  {label:'Mistakes',    title:'Mistakes Column',    color:'#d63b38',btn:'#b02e2e'},
+  {label:'Experiments', title:'Experiments Column', color:'#2eb89e',btn:'#1e9b85'},
+  {label:'Practices',   title:'Practices Column',   color:'#2eb89e',btn:'#1e9b85'},
+];
+const notes={};
+const bd       = document.getElementById('backdrop');
+const mBar     = document.getElementById('mBar');
+const mTag     = document.getElementById('mTag');
+const mTitle   = document.getElementById('mTitle');
+const mFailure = document.getElementById('mFailure');
+const mSuccess = document.getElementById('mSuccess');
+const saveBtn  = document.getElementById('saveBtn');
+let key=0;
+
+document.querySelectorAll('.col-g').forEach(el=>{
+  el.addEventListener('click',()=>{
+    key=+el.dataset.idx;
+    const d=DATA[key];
+    mBar.style.background=d.color;
+    mTag.style.background=d.color;
+    mTag.textContent=d.label;
+    mTitle.textContent=d.title;
+    saveBtn.style.background=d.btn;
+    mFailure.value=(notes[key]||{}).failure||'';
+    mSuccess.value=(notes[key]||{}).success||'';
+    bd.classList.add('on');
+    setTimeout(()=>mFailure.focus(),280);
+  });
+});
+
+const close=()=>bd.classList.remove('on');
+document.getElementById('closeBtn').addEventListener('click',close);
+bd.addEventListener('click',e=>{if(e.target===bd)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+saveBtn.addEventListener('click',()=>{
+  notes[key]={failure:mFailure.value, success:mSuccess.value};
+  saveBtn.textContent='✓ Saved!';
+  setTimeout(()=>{saveBtn.textContent='Save Notes';close();},700);
+});
+</script>
+</body>
+</html>
