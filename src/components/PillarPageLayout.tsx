@@ -1,4 +1,5 @@
 import { ReactNode, useState } from 'react';
+import logoJS from '@/assets/logo-JS.png';
 import { useLocation } from 'react-router-dom';
 import { format } from 'date-fns';
 import { Header } from './Header';
