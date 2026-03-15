@@ -42,6 +42,9 @@ const Index = () => {
         {/* Bottleneck & Improvement Zone */}
         <BottleneckImprovement />
 
+        {/* Celebration Grid */}
+        <CelebrationGrid />
+
         {/* Footer Note */}
         <div className="text-center py-4">
           <p className="text-xs text-muted-foreground">
