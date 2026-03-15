@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { Header } from './Header';
 import { WeeklyHighlights } from './WeeklyHighlights';
 import { BottleneckImprovement } from './BottleneckImprovement';
+import { CelebrationGrid } from './CelebrationGrid';
 import { AIChatButton } from './AIChatButton';
 import { AIChatDrawer } from './AIChatDrawer';
 import { dashboardData } from '@/data/dashboardData';
