@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import {
   financeTabs,
   type FinanceTab,
+  type FinanceGroup,
   type FinanceStatus,
   type FinanceTrend,
 } from '@/data/financeData';
@@ -64,7 +65,7 @@ const Callouts = ({ tab }: { tab: FinanceTab }) => (
   </div>
 );
 
-const GroupTable = ({ title, rows }: FinanceTab['groups'] extends (infer G)[] ? G : never) => (
+const GroupTable = ({ title, rows }: FinanceGroup) => (
   <div className="pt-6">
     <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground mb-2">{title}</h3>
     <table className="w-full">
