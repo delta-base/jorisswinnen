@@ -1,150 +1,32 @@
 
+# Add FINANCE as a 6th top-nav pillar
 
-# Fix PDF Export - Temporarily Show Hidden Sections
+## Scope
+Add a new top-nav item **FINANCE** (route `/finance`) using the app's existing style system (Header nav, PillarPageLayout, shadcn Tabs, KPI table style similar to `DashboardColumnCard`). Content comes literally from the uploaded `finance-ops-dashboard.html`, restructured into React.
 
-## Problem Identified
+## Color
+Introduce a new pillar color **emerald** (`--status-emerald`, near `#059669`) added to `tailwind.config.ts` + `index.css` tokens, and wired into `pillarNavConfig` in `Header.tsx`. Rationale: existing pillar palette (purple/green/blue/gold/rose) is fully used; emerald matches the HTML's Cash accent and reads as "finance".
 
-The `data-[state=inactive]:hidden` Tailwind class applies `display: none` to inactive tabs. Even with `forceMount`, html2canvas may skip elements with `display: none` because they have zero dimensions in the DOM.
+## New files
+- `src/data/financeData.ts` — TypeScript port of the `TABS` array from the HTML (5 sub-tabs: Cash & P&L, Capex/Opex, Subsidies & Grants, Projects, Risk & Compliance), each with `top`/`warn` callouts, KPI groups (label, target, actual, status: good/mid/bad, trend: up/down/flat), plus Projects list and Risk register data.
+- `src/pages/FinancePage.tsx` — Uses `PillarPageLayout`. Renders top callouts (Top of the week / Watch out) styled like existing `WeeklyHighlights` cards, then a shadcn `Tabs` with 5 triggers. Each tab renders a themed panel (colored top border + tint header via inline CSS vars from tab accent) containing:
+  - KPI groups → table rows using existing status colors (good=green, mid=amber, bad=red) and trend arrows (↗ ↘ —), matching styling of `KPIRow`/`DashboardColumnCard`.
+  - Projects tab → Active Initiatives table with status pills + "Path to Green" / "Management Attention" boxes (reuse Card/Badge).
+  - Risk tab → KPI groups + Risk Register grid with Likelihood/Impact badges.
 
-## Solution
+## Wiring
+- `src/App.tsx` — add `<Route path="/finance" element={<FinancePage />} />`.
+- `src/components/Header.tsx` — add `finance` entry in `pillarNavConfig` (emerald) so the pillar nav automatically renders it once the corresponding column exists.
+- `src/data/dashboardData.ts` — add a lightweight `finance` column (id `finance`, emoji 💠, color `emerald`) with its aggregate KPIs so:
+  - Header pillar-nav percentage renders (uses `columns.map` over dashboardData).
+  - `WeeklyHighlights` and other consumers don't break. `DashboardColumn['id']` and `color` unions in `src/types/dashboard.ts` extended to include `finance` and `emerald`.
+- `src/components/PillarPageLayout.tsx` — extend `getCurrentPillar()` union with `finance`.
+- `src/components/PillarNavigation.tsx` + `colorConfig` — add `emerald` variant.
+- `src/lib/formatDashboardContext.ts` — pillar type widened; add suggested questions for `finance`.
+- `src/hooks/useAIChat.ts` / `AIChatDrawer` — widen `currentPillar` union to include `finance`.
 
-Temporarily remove the hidden state from all sections before capturing, then restore it after PDF generation. This is done by:
+## Health score
+Finance health fixed at **65%** (as shown in the HTML ring) — computed via the same `goodCount/total` formula by tagging the seeded KPIs to hit ~65%.
 
-1. Adding a wrapper div with a special class during export
-2. Using CSS to override the hidden state during export
-
----
-
-## Implementation
-
-### File: `src/components/PerformanceReview/PerformanceReview.tsx`
-
-**Change 1**: Add a state for export mode and apply a wrapper class
-
-```typescript
-const [isExporting, setIsExporting] = useState(false);
-
-// Wrapper gets a class during export
-<div className={isExporting ? 'pdf-export-mode' : ''}>
-  {/* Tabs content */}
-</div>
-```
-
-**Change 2**: Update the export function to use visibility override
-
-```typescript
-const handleExportAllToPdf = async () => {
-  setIsExporting(true);
-  
-  // Wait for React to re-render with all sections visible
-  await new Promise(resolve => setTimeout(resolve, 100));
-  
-  try {
-    const sections: HTMLElement[] = [];
-    
-    if (selfAssessmentRef.current) sections.push(selfAssessmentRef.current);
-    if (managerAssessmentRef.current) sections.push(managerAssessmentRef.current);
-    if (comparisonRef.current) sections.push(comparisonRef.current);
-    if (developmentRef.current) sections.push(developmentRef.current);
-
-    console.log('Sections to export:', sections.length); // Debug log
-
-    if (sections.length === 0) {
-      toast.error('No content to export');
-      return;
-    }
-
-    const filename = `Performance-Review-${reviewData.role || 'PM'}-${new Date().toISOString().split('T')[0]}`;
-    await exportMultiSectionPdf(sections, filename, headerRef.current);
-    toast.success('All reports downloaded successfully');
-  } catch (error) {
-    toast.error('Failed to generate PDF');
-    console.error('PDF Export Error:', error);
-  } finally {
-    setIsExporting(false);
-  }
-};
-```
-
-**Change 3**: Add CSS override for export mode in TabsContent styling
-
-Replace the hidden class approach with a more html2canvas-friendly one using `visibility` and `position: absolute`:
-
-```typescript
-<TabsContent 
-  value="self-assessment" 
-  forceMount 
-  className={`${isExporting ? '' : 'data-[state=inactive]:hidden'}`}
->
-```
-
-Or better: render all sections unconditionally during export by changing the structure.
-
----
-
-## Alternative (More Reliable) Solution
-
-Instead of relying on `forceMount` with hidden classes, render all sections in a **separate hidden container** specifically for PDF export:
-
-### New Structure:
-
-```typescript
-{/* Visible Tabs - normal user interaction */}
-<Tabs defaultValue="self-assessment">
-  <TabsList>...</TabsList>
-  <TabsContent value="self-assessment">
-    <SelfAssessmentStage ... />
-  </TabsContent>
-  {/* ... other tabs */}
-</Tabs>
-
-{/* Hidden PDF Export Container - always rendered, hidden from view */}
-<div 
-  className="fixed -left-[9999px] top-0 w-[210mm] bg-white"
-  aria-hidden="true"
->
-  <div ref={headerRef}>...</div>
-  <div ref={selfAssessmentRef}>
-    <SelfAssessmentStage data={reviewData.selfAssessment} onChange={() => {}} />
-  </div>
-  <div ref={managerAssessmentRef}>
-    <ManagerAssessmentStage data={reviewData.managerAssessment} onChange={() => {}} />
-  </div>
-  <div ref={comparisonRef}>
-    <ComparisonStage ... />
-  </div>
-  <div ref={developmentRef}>
-    <DevelopmentActionsStage ... />
-  </div>
-</div>
-```
-
-This approach:
-- Keeps the interactive tabs working normally
-- Creates a separate off-screen container for PDF capture
-- Guarantees all 4 sections are always in the DOM and visible to html2canvas
-- Uses `position: fixed` with negative left position to hide from view
-
----
-
-## Files to Modify
-
-| File | Change |
-|------|--------|
-| `src/components/PerformanceReview/PerformanceReview.tsx` | Add off-screen PDF container with all 4 sections |
-
----
-
-## Expected Result
-
-After this fix:
-- The "Download All Reports" button will reliably capture all 4 stages
-- The PDF will contain:
-  1. Header section
-  2. Self-Assessment (full table)
-  3. Manager Assessment (full table)
-  4. Comparison & Gaps (with gap indicators)
-  5. Development Actions (with progress bars)
-- Each section paginated properly with high clarity (scale: 2)
-- No footer included
-
+## Out of scope
+No changes to other pages, footer, header tagline, or Celebration Grid. No new backend/edge functions.
