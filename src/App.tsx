@@ -9,6 +9,7 @@ import FlowPage from "./pages/FlowPage";
 import MaturityPage from "./pages/MaturityPage";
 import ValuePage from "./pages/ValuePage";
 import SalesPage from "./pages/SalesPage";
+import FinancePage from "./pages/FinancePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
           <Route path="/flow" element={<FlowPage />} />
           <Route path="/maturity" element={<MaturityPage />} />
           <Route path="/value" element={<ValuePage />} />
+          <Route path="/finance" element={<FinancePage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
