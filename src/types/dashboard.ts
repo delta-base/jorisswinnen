@@ -14,7 +14,7 @@ export interface KPISection {
 }
 
 export interface DashboardColumn {
-  id: 'project' | 'flow' | 'maturity' | 'value' | 'sales' | 'finance' | 'finance';
+  id: 'project' | 'flow' | 'maturity' | 'value' | 'sales' | 'finance';
   emoji: string;
   title: string;
   subtitle: string;
