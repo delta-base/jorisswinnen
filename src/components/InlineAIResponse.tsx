@@ -42,16 +42,24 @@ const colorConfig = {
     accent: 'text-status-rose',
     iconBg: 'bg-status-rose/10',
   },
+  emerald: {
+    bg: 'bg-status-emerald/5',
+    border: 'border-status-emerald/20',
+    accent: 'text-status-emerald',
+    iconBg: 'bg-status-emerald/10',
+  },
 };
 
 export const InlineAIResponse = ({ content, isLoading, color, questionContext }: InlineAIResponseProps) => {
   const config = colorConfig[color];
 
-  const pillarLabels = {
+  const pillarLabels: Record<string, string> = {
     purple: 'PROJECT',
     green: 'FLOW',
     blue: 'MATURITY',
     amber: 'VALUE',
+    rose: 'SALES',
+    emerald: 'FINANCE',
   };
 
   const getShareContent = () => {
