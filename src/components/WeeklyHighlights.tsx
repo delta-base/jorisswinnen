@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 
 interface WeeklyHighlightsProps {
   columns: DashboardColumn[];
-  pillar?: 'project' | 'flow' | 'maturity' | 'value' | 'sales';
+  pillar?: 'project' | 'flow' | 'maturity' | 'value' | 'sales' | 'finance';
 }
 
 interface HighlightCardProps {

@@ -47,7 +47,7 @@ interface ConstraintConfig {
   placeholder: string;
 }
 
-type PillarType = 'project' | 'flow' | 'maturity' | 'value' | 'sales';
+type PillarType = 'project' | 'flow' | 'maturity' | 'value' | 'sales' | 'finance';
 
 interface BottleneckImprovementProps {
   pillar?: PillarType;
