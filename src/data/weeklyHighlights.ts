@@ -5,14 +5,14 @@ export interface WeeklyHighlight {
   type: 'top' | 'watchout';
   kpiId: string;
   kpiName: string;
-  pillar: 'project' | 'flow' | 'maturity' | 'value' | 'sales';
+  pillar: 'project' | 'flow' | 'maturity' | 'value' | 'sales' | 'finance';
   actual: string | number;
   target: string;
   description: string;
 }
 
 interface ScoredKPI extends KPI {
-  pillar: 'project' | 'flow' | 'maturity' | 'value' | 'sales';
+  pillar: 'project' | 'flow' | 'maturity' | 'value' | 'sales' | 'finance';
   score: number;
 }
 

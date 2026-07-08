@@ -2,7 +2,7 @@ import { DashboardColumn } from '@/types/dashboard';
 
 export function formatDashboardContext(
   columns: DashboardColumn[],
-  currentPillar?: 'project' | 'flow' | 'maturity' | 'value' | 'sales'
+  currentPillar?: 'project' | 'flow' | 'maturity' | 'value' | 'sales' | 'finance'
 ): string {
   const lines: string[] = [];
 
@@ -67,7 +67,7 @@ export function formatDashboardContext(
   return lines.join('\n');
 }
 
-export function getSuggestedQuestions(pillar: 'project' | 'flow' | 'maturity' | 'value' | 'sales'): string[] {
+export function getSuggestedQuestions(pillar: 'project' | 'flow' | 'maturity' | 'value' | 'sales' | 'finance'): string[] {
   const questions: Record<string, string[]> = {
     project: [
       "What is the overall project health status?",
@@ -98,6 +98,12 @@ export function getSuggestedQuestions(pillar: 'project' | 'flow' | 'maturity' | 
       "Where are the biggest conversion bottlenecks?",
       "What's driving customer retention gaps?",
       "How can we improve win rates?",
+    ],
+    finance: [
+      "How healthy is our cash position and runway?",
+      "Where are we drifting on OPEX vs budget?",
+      "What subsidy deadlines need immediate action?",
+      "Which risks in the register need mitigation now?",
     ],
   };
 

@@ -70,6 +70,7 @@ export default {
           blue: "hsl(var(--status-blue))",
           gold: "hsl(var(--status-gold))",
           rose: "hsl(var(--status-rose))",
+          emerald: "hsl(var(--status-emerald))",
         },
         chart: {
           "1": "hsl(var(--chart-1))",

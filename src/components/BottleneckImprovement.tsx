@@ -47,7 +47,7 @@ interface ConstraintConfig {
   placeholder: string;
 }
 
-type PillarType = 'project' | 'flow' | 'maturity' | 'value' | 'sales';
+type PillarType = 'project' | 'flow' | 'maturity' | 'value' | 'sales' | 'finance';
 
 interface BottleneckImprovementProps {
   pillar?: PillarType;
@@ -79,6 +79,11 @@ const constraintConfigs: Record<PillarType, ConstraintConfig[]> = {
     { key: 'churnRisk', label: '⛔ Churn or retention risk:', placeholder: 'What customer segments are at risk?' },
     { key: 'pipelineGap', label: '⛔ Pipeline coverage gap:', placeholder: 'Where is pipeline insufficient for targets?' },
   ],
+  finance: [
+    { key: 'cashRisk', label: '⛔ Cash / runway risk:', placeholder: 'What is putting cash position or runway at risk?' },
+    { key: 'costOverrun', label: '⛔ Cost / OPEX overrun:', placeholder: 'Where are costs drifting above budget?' },
+    { key: 'complianceGap', label: '⛔ Compliance or filing gap:', placeholder: 'What deadline, control or audit finding needs action?' },
+  ],
 };
 
 const pillarLabels: Record<PillarType, { emoji: string; name: string }> = {
@@ -87,6 +92,7 @@ const pillarLabels: Record<PillarType, { emoji: string; name: string }> = {
   maturity: { emoji: '🔵', name: 'Maturity' },
   value: { emoji: '🟠', name: 'Value' },
   sales: { emoji: '💰', name: 'Sales' },
+  finance: { emoji: '💠', name: 'Finance' },
 };
 
 export const BottleneckImprovement = ({ pillar }: BottleneckImprovementProps) => {
