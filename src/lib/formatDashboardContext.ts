@@ -99,6 +99,12 @@ export function getSuggestedQuestions(pillar: 'project' | 'flow' | 'maturity' | 
       "What's driving customer retention gaps?",
       "How can we improve win rates?",
     ],
+    finance: [
+      "How healthy is our cash position and runway?",
+      "Where are we drifting on OPEX vs budget?",
+      "What subsidy deadlines need immediate action?",
+      "Which risks in the register need mitigation now?",
+    ],
   };
 
   return questions[pillar];
