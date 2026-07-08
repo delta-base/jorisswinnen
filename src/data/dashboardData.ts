@@ -175,4 +175,40 @@ export const dashboardData: DashboardColumn[] = [
     ],
     ownerQuestion: 'Is coordination creating measurable business value?',
   },
+  {
+    id: 'finance',
+    emoji: '💠',
+    title: 'FINANCE',
+    subtitle: 'Cash, Cost & Compliance Backbone',
+    color: 'emerald',
+    sections: [
+      {
+        title: '💵 Cash Position',
+        kpis: [
+          { id: 'cash-balance', name: 'Cash balance', target: '≥ €500K', actual: '€612K', trend: 'up', status: 'good', description: 'Liquidity buffer' },
+          { id: 'runway', name: 'Runway (months)', target: '≥ 12', actual: 14, trend: 'stable', status: 'good', description: 'Months of cover at current burn' },
+          { id: 'forecast-accuracy', name: '13-week cash forecast accuracy', target: '≥ 90%', actual: '87%', trend: 'up', status: 'warning', description: 'Predictability of cash' },
+          { id: 'burn-rate', name: 'Monthly burn rate', target: '≤ €180K', actual: '€165K', trend: 'down', status: 'good', description: 'Net cash consumption' },
+        ],
+      },
+      {
+        title: '📊 P&L Snapshot (YTD)',
+        kpis: [
+          { id: 'revenue-budget', name: 'Revenue vs budget', target: '100%', actual: '94%', trend: 'up', status: 'warning', description: 'Top-line delivery' },
+          { id: 'gross-margin', name: 'Gross margin', target: '≥ 65%', actual: '61%', trend: 'up', status: 'warning', description: 'Unit economics' },
+          { id: 'opex-budget', name: 'OPEX vs budget', target: '≤ 100%', actual: '108%', trend: 'up', status: 'critical', description: 'Cost discipline' },
+          { id: 'ebitda', name: 'EBITDA margin', target: '≥ -15%', actual: '-22%', trend: 'down', status: 'critical', description: 'Operating profitability' },
+        ],
+      },
+      {
+        title: '⚖️ Compliance & Risk',
+        kpis: [
+          { id: 'vat', name: 'VAT filing on-time', target: '100%', actual: '100%', trend: 'stable', status: 'good', description: 'Filing discipline' },
+          { id: 'contract-backlog', name: 'Contract review backlog', target: '≤ 5', actual: 9, trend: 'up', status: 'critical', description: 'Legal throughput' },
+          { id: 'next-filing', name: 'Days to next filing deadline', target: '≥ 14d', actual: '9d', trend: 'down', status: 'critical', description: 'Deadline runway' },
+        ],
+      },
+    ],
+    ownerQuestion: 'Is cash, cost and compliance under control?',
+  },
 ];

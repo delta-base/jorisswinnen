@@ -25,6 +25,7 @@ export const PillarPageLayout = ({ children }: PillarPageLayoutProps) => {
     if (location.pathname.includes('maturity')) return 'maturity';
     if (location.pathname.includes('value')) return 'value';
     if (location.pathname.includes('sales')) return 'sales';
+    if (location.pathname.includes('finance')) return 'finance';
     return 'flow';
   };
 
